@@ -1,86 +1,98 @@
 "use client";
 
-import { Copy, Mail, MapPin } from "lucide-react";
+import { Copy, Github, GitBranch, Link2, Mail, MapPin, MessageSquare, Play } from "lucide-react";
 
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import type { SiteContent } from "@/lib/site-content";
 
 import { SectionHeader } from "./SectionHeader";
 
+function SocialIcon({ label }: { label: string }) {
+  switch (label.toLowerCase()) {
+    case "github":
+      return <Github size={18} />;
+    case "知乎":
+      return <MessageSquare size={18} />;
+    case "bilibili":
+      return <Play size={18} />;
+    case "gitee":
+      return <GitBranch size={18} />;
+    default:
+      return <Link2 size={18} />;
+  }
+}
+
 export function Contact({ siteContent }: { siteContent: SiteContent }) {
   const { copy, copied } = useCopyToClipboard();
   const socials = siteContent.socials.filter((s) => s.href.trim().length > 0);
 
   return (
-    <section id="contact" className="section">
-      <div className="container py-14">
+    <section id="contact" className="section sectionPad">
+      <div className="container">
         <SectionHeader
           eyebrow="Contact"
           title="联系方式"
           description={siteContent.contactSection.description}
         />
 
-        <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="card relative overflow-hidden p-6">
+        <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="card relative overflow-hidden p-6 sm:p-7">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--accent)_55%,transparent),transparent)] opacity-70"
             />
-            <div className="sectionEyebrow">Direct Channel</div>
-            <div className="mt-4 text-sm font-semibold tracking-tight">Email</div>
-            <div className="mt-3 flex flex-col gap-3">
-              <div className="panelInset rounded-2xl p-5">
-                <div className="text-xs uppercase tracking-[0.18em] text-[color:var(--muted)]">Primary Email</div>
-                <div className="mt-3 text-sm text-[color:var(--text)] break-all">
-                  {siteContent.profile.email}
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    className="button"
-                    onClick={async () => {
-                      await copy(siteContent.profile.email);
-                    }}
-                  >
-                    <Copy size={16} />
-                    <span className="text-sm">{copied ? "已复制" : "复制"}</span>
-                  </button>
-                  <a
-                    className="button buttonPrimary"
-                    href={`mailto:${siteContent.profile.email}`}
-                  >
-                    <Mail size={16} />
-                    <span className="text-sm">写邮件</span>
-                  </a>
-                </div>
-              </div>
-              <div className="panelInset rounded-2xl p-4">
-                <div className="flex items-center gap-2 text-xs text-[color:var(--muted)]">
-                  <MapPin size={14} />
-                  <span>{siteContent.profile.location}</span>
-                  <span className="opacity-60">·</span>
-                  <span>{siteContent.profile.timezone}</span>
-                </div>
-              </div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--muted)]">
+              Email
+            </div>
+            <div className="mt-3 text-[17px] font-medium break-all text-[color:var(--text)]">
+              {siteContent.profile.email}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="button"
+                onClick={async () => {
+                  await copy(siteContent.profile.email);
+                }}
+              >
+                <Copy size={15} />
+                <span>{copied ? "已复制" : "复制"}</span>
+              </button>
+              <a
+                className="button buttonPrimary"
+                href={`mailto:${siteContent.profile.email}`}
+              >
+                <Mail size={15} />
+                <span>写邮件</span>
+              </a>
+            </div>
+            <div className="mt-6 flex items-center gap-2 border-t border-[color:color-mix(in_srgb,var(--border)_75%,transparent)] pt-4 text-[12px] text-[color:var(--muted)]">
+              <MapPin size={13} />
+              <span>{siteContent.profile.location}</span>
+              <span className="opacity-60">·</span>
+              <span>{siteContent.profile.timezone}</span>
             </div>
           </div>
 
-          <div className="card p-6">
-            <div className="sectionEyebrow">Identity Graph</div>
-            <div className="mt-4 text-sm font-semibold tracking-tight">Links</div>
-            <div className="mt-3 grid grid-cols-1 gap-3">
+          <div className="card p-6 sm:p-7">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--muted)]">
+              Social
+            </div>
+            <div className="mt-3 text-[13.5px] leading-6 text-[color:var(--muted)]">
+              在以下平台找到我，点击图标直接跳转主页。
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2.5">
               {socials.map((s) => (
                 <a
                   key={s.label}
-                  className="panelInset flex items-center justify-between rounded-2xl px-4 py-4 text-sm transition-colors hover:border-[color:color-mix(in_srgb,var(--accent)_24%,var(--border))]"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-[color:var(--border)] text-[color:var(--muted)] transition-colors hover:border-[color:color-mix(in_srgb,var(--accent)_32%,var(--border))] hover:text-[color:var(--accent)]"
                   href={s.href}
                   target="_blank"
                   rel="noreferrer"
+                  aria-label={s.label}
+                  title={s.label}
                 >
-                  <span>{s.label}</span>
-                  <span className="text-xs text-[color:var(--muted)] break-all">
-                    {s.href}
-                  </span>
+                  <SocialIcon label={s.label} />
                 </a>
               ))}
             </div>
@@ -90,4 +102,3 @@ export function Contact({ siteContent }: { siteContent: SiteContent }) {
     </section>
   );
 }
-

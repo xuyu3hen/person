@@ -9,7 +9,6 @@ import {
   Home,
   User,
   FlaskConical,
-  BookOpen,
   FolderGit2,
   Briefcase,
   Settings,
@@ -58,14 +57,6 @@ export function CommandPalette() {
       icon: <FlaskConical size={16} />,
       action: () => scrollToSection("research", router),
       keywords: ["research", "研究", "方向", "兴趣"],
-    },
-    {
-      id: "publications",
-      label: "学术成果",
-      description: "查看发表的论文",
-      icon: <BookOpen size={16} />,
-      action: () => scrollToSection("publications", router),
-      keywords: ["publications", "papers", "论文", "学术", "发表"],
     },
     {
       id: "projects",

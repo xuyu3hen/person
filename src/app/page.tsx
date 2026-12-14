@@ -8,32 +8,6 @@ import { getSiteContentSafe } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
 
-async function getPapers() {
-  try {
-    await ensureSchema();
-    const sql = getSql();
-    const result = await sql`
-      SELECT id, title, authors, year, journal, pdf_url, bibtex
-      FROM journal_papers
-      ORDER BY year DESC, created_at DESC;
-    `;
-    return result.rows.map((row) => {
-      const r = row as Record<string, unknown>;
-      return {
-        year: Number(r.year),
-        title: String(r.title),
-        authors: String(r.authors),
-        venue: String(r.journal),
-        pdfUrl: r.pdf_url ? String(r.pdf_url) : undefined,
-        bibtex: r.bibtex ? String(r.bibtex) : undefined,
-      };
-    });
-  } catch (e) {
-    console.error("Failed to load papers:", e);
-    return undefined;
-  }
-}
-
 async function getTodayPlans() {
   try {
     await ensureSchema();
@@ -80,8 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [papers, todayPlans, siteContentRecord] = await Promise.all([
-    getPapers(),
+  const [todayPlans, siteContentRecord] = await Promise.all([
     getTodayPlans(),
     getSiteContentSafe(),
   ]);
@@ -91,11 +64,7 @@ export default async function Home() {
     <div className="appShell flex min-h-[100svh] flex-col">
       <TopNav siteContent={siteContent} />
       <main className="flex-1">
-        <HomeSections
-          siteContent={siteContent}
-          papers={papers}
-          todayPlans={todayPlans}
-        />
+        <HomeSections siteContent={siteContent} todayPlans={todayPlans} />
       </main>
       <Footer siteContent={siteContent} />
     </div>

@@ -90,7 +90,11 @@ export const site = {
   socials: [
     { label: "GitHub", href: "https://github.com/xuyu3hen" },
     { label: "知乎", href: "https://www.zhihu.com/people/miting-92" },
-    { label: "Bilibili", href: "https://space.bilibili.com/337301704" },
+    {
+      label: "Bilibili",
+      href: "https://space.bilibili.com/337301704?spm_id_from=333.1007.0.0",
+    },
+    { label: "Gitee", href: "https://gitee.com/xu-yuchen00" },
   ] satisfies SocialLink[],
   researchAreas: [
     {
@@ -148,7 +152,6 @@ export const nav = [
   { id: "home", label: "首页" },
   { id: "about", label: "关于我" },
   { id: "research", label: "研究方向" },
-  { id: "publications", label: "学术成果" },
   { id: "projects", label: "开源项目" },
   { id: "contact", label: "联系方式" },
 ] as const;

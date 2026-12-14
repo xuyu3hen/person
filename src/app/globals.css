@@ -11,7 +11,7 @@
   --border: rgba(148, 163, 184, 0.18);
   --ring: rgba(125, 211, 252, 0.28);
   --surface: rgba(255, 255, 255, 0.03);
-  --shadow: 0 24px 80px rgba(2, 6, 23, 0.42);
+  --shadow: 0 18px 50px rgba(2, 6, 23, 0.35);
 }
 
 [data-theme="light"] {
@@ -25,11 +25,10 @@
   --border: rgba(15, 23, 42, 0.08);
   --ring: rgba(37, 99, 235, 0.18);
   --surface: rgba(37, 99, 235, 0.04);
-  --shadow: 0 24px 60px rgba(148, 163, 184, 0.18);
+  --shadow: 0 18px 44px rgba(148, 163, 184, 0.16);
 }
 
 [data-theme="anthropic-dark"] {
-  /* Anthropic Dark */
   --bg: #1c1a17;
   --panel: #292723;
   --text: #f4f0ec;
@@ -40,7 +39,6 @@
 }
 
 [data-theme="anthropic-light"] {
-  /* Anthropic Light */
   --bg: #fdfbf7;
   --panel: #f2efe9;
   --text: #1a1918;
@@ -51,7 +49,6 @@
 }
 
 [data-theme="monochrome"] {
-  /* High Contrast Monochrome */
   --bg: #000000;
   --panel: #000000;
   --text: #ffffff;
@@ -71,12 +68,20 @@
   --color-ring: var(--ring);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--bg);
   color: var(--text);
   font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial,
     "Apple Color Emoji", "Segoe UI Emoji";
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  line-height: 1.6;
 }
 
 body::before {
@@ -85,25 +90,10 @@ body::before {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(900px 600px at 12% 18%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
-    radial-gradient(760px 520px at 88% 26%, color-mix(in srgb, var(--accent-strong) 12%, transparent), transparent 62%),
-    radial-gradient(900px 620px at 50% 110%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 66%),
-    repeating-linear-gradient(
-      0deg,
-      color-mix(in srgb, var(--border) 28%, transparent) 0px,
-      color-mix(in srgb, var(--border) 28%, transparent) 1px,
-      transparent 1px,
-      transparent 80px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--border) 16%, transparent) 0px,
-      color-mix(in srgb, var(--border) 16%, transparent) 1px,
-      transparent 1px,
-      transparent 80px
-    );
-  opacity: 0.7;
-  mix-blend-mode: normal;
+    radial-gradient(760px 520px at 12% 12%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%),
+    radial-gradient(680px 460px at 88% 22%, color-mix(in srgb, var(--accent-strong) 8%, transparent), transparent 64%),
+    radial-gradient(900px 620px at 50% 108%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 68%);
+  opacity: 0.9;
   z-index: 0;
 }
 
@@ -112,8 +102,7 @@ body::after {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(5, 8, 22, 0) 0%, rgba(5, 8, 22, 0.22) 100%);
+  background: linear-gradient(180deg, rgba(5, 8, 22, 0) 0%, rgba(5, 8, 22, 0.18) 100%);
   z-index: 0;
 }
 
@@ -121,91 +110,24 @@ body::after {
   position: absolute;
   inset: -20%;
   background:
-    radial-gradient(520px 420px at 25% 30%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
-    radial-gradient(520px 420px at 75% 50%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 62%),
-    conic-gradient(
-      from 200deg at 60% 40%,
-      transparent,
-      color-mix(in srgb, var(--accent) 20%, transparent),
-      transparent 40%
-    );
+    radial-gradient(520px 420px at 25% 30%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+    radial-gradient(520px 420px at 75% 50%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%);
   filter: blur(28px);
-  opacity: 0.9;
+  opacity: 0.75;
   transform: translate3d(0, 0, 0);
-  animation: heroFloat 10s ease-in-out infinite;
+  animation: heroFloat 12s ease-in-out infinite;
 }
 
 .heroTitle {
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--text) 92%, transparent),
-    color-mix(in srgb, var(--accent) 72%, white),
-    color-mix(in srgb, var(--text) 92%, transparent)
+    color-mix(in srgb, var(--text) 94%, transparent),
+    color-mix(in srgb, var(--accent) 62%, white),
+    color-mix(in srgb, var(--text) 94%, transparent)
   );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-
-/* 暗色模式霓虹光晕 - 仅在暗色主题下生效 */
-:root .heroTitle,
-[data-theme="anthropic-dark"] .heroTitle,
-[data-theme="monochrome"] .heroTitle {
-  text-shadow:
-    0 0 7px color-mix(in srgb, var(--accent) 50%, transparent),
-    0 0 20px color-mix(in srgb, var(--accent) 30%, transparent),
-    0 0 40px color-mix(in srgb, var(--accent) 15%, transparent),
-    0 0 80px color-mix(in srgb, var(--accent) 8%, transparent);
-  animation: neonPulse 3s ease-in-out infinite alternate;
-}
-
-[data-theme="light"] .heroTitle,
-[data-theme="anthropic-light"] .heroTitle {
-  text-shadow: none;
-  animation: none;
-}
-
-@keyframes neonPulse {
-  0% {
-    text-shadow:
-      0 0 7px color-mix(in srgb, var(--accent) 50%, transparent),
-      0 0 20px color-mix(in srgb, var(--accent) 30%, transparent),
-      0 0 40px color-mix(in srgb, var(--accent) 15%, transparent),
-      0 0 80px color-mix(in srgb, var(--accent) 8%, transparent);
-  }
-  100% {
-    text-shadow:
-      0 0 12px color-mix(in srgb, var(--accent) 65%, transparent),
-      0 0 30px color-mix(in srgb, var(--accent) 40%, transparent),
-      0 0 55px color-mix(in srgb, var(--accent) 22%, transparent),
-      0 0 100px color-mix(in srgb, var(--accent) 12%, transparent);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .heroTitle {
-    animation: none !important;
-  }
-}
-
-.card {
-  border-radius: 22px;
-  border: 1px solid var(--border);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--panel-strong) 86%, transparent),
-      color-mix(in srgb, var(--panel) 92%, transparent)
-    );
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(18px);
-}
-
-.card:hover {
-  box-shadow:
-    0 24px 90px rgba(2, 6, 23, 0.52),
-    0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
 }
 
 @keyframes heroFloat {
@@ -233,50 +155,53 @@ body::after {
 .container {
   margin-left: auto;
   margin-right: auto;
-  max-width: 1200px;
-  padding-left: 20px;
-  padding-right: 20px;
+  max-width: 1140px;
+  padding-left: clamp(20px, 4vw, 32px);
+  padding-right: clamp(20px, 4vw, 32px);
 }
 
 .section {
-  scroll-margin-top: 110px;
+  scroll-margin-top: 96px;
   position: relative;
 }
 
-.section::before {
-  content: "";
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--border) 90%, transparent),
-    transparent
-  );
-  opacity: 0.75;
+.sectionPad {
+  padding-top: clamp(56px, 7vw, 96px);
+  padding-bottom: clamp(56px, 7vw, 96px);
+}
+
+.card {
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--panel-strong) 92%, transparent);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--accent) 20%, var(--border));
+  box-shadow: 0 22px 60px rgba(2, 6, 23, 0.4);
 }
 
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   border-radius: 9999px;
-  padding: 11px 17px;
+  padding: 9px 14px;
   border: 1px solid var(--border);
-  transition: transform 180ms ease, background-color 180ms ease,
-    border-color 180ms ease, box-shadow 180ms ease;
+  font-size: 13px;
+  transition: transform 160ms ease, background-color 160ms ease,
+    border-color 160ms ease, box-shadow 160ms ease;
   background: color-mix(in srgb, var(--surface) 100%, transparent);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(10px);
 }
 
 .button:hover {
   background: color-mix(in srgb, var(--panel) 80%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 26%, var(--border));
-  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.16);
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--border));
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.14);
   transform: translateY(-1px);
 }
 
@@ -289,7 +214,7 @@ body::after {
   color: rgba(2, 6, 23, 0.94);
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   box-shadow:
-    0 14px 36px color-mix(in srgb, var(--accent) 26%, transparent),
+    0 10px 26px color-mix(in srgb, var(--accent) 22%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
@@ -308,12 +233,7 @@ body::after {
 
 .panelInset {
   border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--surface) 100%, transparent),
-      color-mix(in srgb, var(--panel) 72%, transparent)
-    );
+  background: color-mix(in srgb, var(--surface) 100%, transparent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
@@ -321,25 +241,27 @@ body::after {
   display: inline-flex;
   width: fit-content;
   align-items: center;
-  gap: 10px;
-  border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
-  padding: 7px 12px;
+  gap: 8px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--text) 82%, var(--muted));
-  background: color-mix(in srgb, var(--surface) 100%, transparent);
+  color: color-mix(in srgb, var(--accent) 88%, var(--text));
 }
 
 .sectionEyebrow::before {
   content: "";
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 9999px;
   background: var(--accent);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.sectionLead {
+  max-width: 42rem;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--muted);
 }
 
 .contentGrid {
@@ -347,9 +269,8 @@ body::after {
   z-index: 1;
 }
 
-@media (max-width: 768px) {
-  .section::before {
-    left: 16px;
-    right: 16px;
+@media (min-width: 640px) {
+  .sectionLead {
+    font-size: 16px;
   }
 }

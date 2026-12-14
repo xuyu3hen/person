@@ -9,7 +9,6 @@ describe("site-data", () => {
       "home",
       "about",
       "research",
-      "publications",
       "projects",
       "contact",
     ]);

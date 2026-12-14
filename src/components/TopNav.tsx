@@ -37,7 +37,7 @@ export function TopNav({ siteContent }: { siteContent: SiteContent }) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[color:color-mix(in_srgb,var(--border)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--bg)_72%,transparent)] backdrop-blur-xl">
-      <div className="container h-[74px] flex items-center justify-between">
+      <div className="container h-16 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -60,7 +60,7 @@ export function TopNav({ siteContent }: { siteContent: SiteContent }) {
           </div>
         </div>
 
-        <nav className="hidden md:flex items-center gap-2 rounded-full border border-[color:color-mix(in_srgb,var(--border)_82%,transparent)] bg-[color:color-mix(in_srgb,var(--panel)_72%,transparent)] px-2 py-2 shadow-[0_12px_40px_rgba(2,6,23,0.18)]">
+        <nav className="hidden md:flex items-center gap-1 rounded-full border border-[color:color-mix(in_srgb,var(--border)_82%,transparent)] bg-[color:color-mix(in_srgb,var(--panel)_72%,transparent)] px-1.5 py-1.5 shadow-[0_12px_40px_rgba(2,6,23,0.18)]">
           {siteContent.nav.map((item) => {
             const isActive = item.id === activeId;
             return (
@@ -69,7 +69,7 @@ export function TopNav({ siteContent }: { siteContent: SiteContent }) {
                 type="button"
                 onClick={() => onPick(item.id as SectionId)}
                 className={
-                  "px-3 py-2 text-sm rounded-full transition-all border " +
+                  "px-3 py-1.5 text-[13px] rounded-full transition-all border " +
                   (isActive
                     ? "border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_16%,transparent)] text-[color:var(--text)] shadow-[0_8px_20px_color-mix(in_srgb,var(--accent)_10%,transparent)]"
                     : "border-transparent text-[color:var(--muted)] hover:text-[color:var(--text)] hover:bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)]")
@@ -81,7 +81,7 @@ export function TopNav({ siteContent }: { siteContent: SiteContent }) {
           })}
           <Link
             href="/posts"
-            className="px-3 py-2 text-sm rounded-full transition-colors border border-transparent text-[color:var(--muted)] hover:text-[color:var(--text)] hover:bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)]"
+            className="px-3 py-1.5 text-[13px] rounded-full transition-colors border border-transparent text-[color:var(--muted)] hover:text-[color:var(--text)] hover:bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)]"
           >
             文章
           </Link>
