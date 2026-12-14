@@ -48,26 +48,6 @@ export async function ensureSchema() {
     `;
 
     await sql`
-      CREATE TABLE IF NOT EXISTS journal_plans (
-        id TEXT PRIMARY KEY,
-        date DATE NOT NULL,
-        start_time TIME,
-        end_time TIME,
-        title TEXT NOT NULL,
-        done BOOLEAN NOT NULL DEFAULT FALSE,
-        sort_order INTEGER NOT NULL DEFAULT 0,
-        created_at TIMESTAMPTZ NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL
-      );
-    `;
-
-    try {
-      await sql`ALTER TABLE journal_plans ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0`;
-    } catch {
-      // column likely exists, ignore
-    }
-
-    await sql`
       CREATE TABLE IF NOT EXISTS journal_dailies (
         id TEXT PRIMARY KEY,
         date DATE UNIQUE NOT NULL,
@@ -90,31 +70,8 @@ export async function ensureSchema() {
     `;
 
     await sql`
-      CREATE INDEX IF NOT EXISTS journal_plans_date_start_time_idx
-      ON journal_plans (date, start_time);
-    `;
-    await sql`
       CREATE INDEX IF NOT EXISTS journal_dailies_date_idx
       ON journal_dailies (date DESC);
-    `;
-
-    await sql`
-      CREATE TABLE IF NOT EXISTS journal_papers (
-        id TEXT PRIMARY KEY,
-        title TEXT NOT NULL,
-        authors TEXT NOT NULL,
-        year INTEGER NOT NULL,
-        journal TEXT NOT NULL,
-        pdf_url TEXT,
-        bibtex TEXT,
-        created_at TIMESTAMPTZ NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL
-      );
-    `;
-
-    await sql`
-      CREATE INDEX IF NOT EXISTS journal_papers_year_idx
-      ON journal_papers (year DESC);
     `;
 
     await sql`
@@ -131,27 +88,6 @@ export async function ensureSchema() {
     await sql`
       CREATE INDEX IF NOT EXISTS journal_documents_type_created_at_idx
       ON journal_documents (type, created_at DESC);
-    `;
-
-    await sql`
-      CREATE TABLE IF NOT EXISTS journal_books (
-        id TEXT PRIMARY KEY,
-        title TEXT NOT NULL,
-        author TEXT NOT NULL DEFAULT '',
-        isbn TEXT DEFAULT '',
-        rating SMALLINT DEFAULT 0 CHECK (rating >= 0 AND rating <= 5),
-        notes TEXT DEFAULT '',
-        status TEXT NOT NULL DEFAULT 'reading' CHECK (status IN ('want','reading','finished','dropped')),
-        started_at DATE,
-        finished_at DATE,
-        created_at TIMESTAMPTZ NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL
-      );
-    `;
-
-    await sql`
-      CREATE INDEX IF NOT EXISTS journal_books_status_created_at_idx
-      ON journal_books (status, created_at DESC);
     `;
 
     await sql`
@@ -178,6 +114,41 @@ export async function ensureSchema() {
     } catch {
       // column likely exists, ignore
     }
+
+    await sql`
+      CREATE TABLE IF NOT EXISTS journal_albums (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        cover_url TEXT,
+        visibility TEXT NOT NULL DEFAULT 'private' CHECK (visibility IN ('private','public')),
+        created_at TIMESTAMPTZ NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL
+      );
+    `;
+
+    await sql`
+      CREATE INDEX IF NOT EXISTS journal_albums_visibility_created_at_idx
+      ON journal_albums (visibility, created_at DESC);
+    `;
+
+    await sql`
+      CREATE TABLE IF NOT EXISTS journal_photos (
+        id TEXT PRIMARY KEY,
+        album_id TEXT NOT NULL REFERENCES journal_albums(id) ON DELETE CASCADE,
+        url TEXT NOT NULL,
+        caption TEXT NOT NULL DEFAULT '',
+        taken_at DATE,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL
+      );
+    `;
+
+    await sql`
+      CREATE INDEX IF NOT EXISTS journal_photos_album_sort_idx
+      ON journal_photos (album_id, sort_order, created_at);
+    `;
 
     await sql`
       CREATE TABLE IF NOT EXISTS journal_todos (

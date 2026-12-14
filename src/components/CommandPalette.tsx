@@ -10,6 +10,7 @@ import {
   User,
   FlaskConical,
   FolderGit2,
+  Images,
   Briefcase,
   Settings,
   ArrowRight,
@@ -91,6 +92,16 @@ export function CommandPalette() {
         router.push("/posts");
       },
       keywords: ["posts", "文章", "blog", "博客"],
+    },
+    {
+      id: "photos",
+      label: "相册",
+      description: "按相册浏览照片集",
+      icon: <Images size={16} />,
+      action: () => {
+        router.push("/photos");
+      },
+      keywords: ["photos", "album", "相册", "照片", "图片", "gallery"],
     },
     {
       id: "admin",

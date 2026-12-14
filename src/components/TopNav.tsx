@@ -2,7 +2,7 @@
 
 import { Menu, X, Settings, Globe } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 
 import { useActiveSection } from "@/hooks/useActiveSection";
 import type { SiteContent } from "@/lib/site-content";
@@ -21,14 +21,6 @@ export function TopNav({ siteContent }: { siteContent: SiteContent }) {
   );
   const activeId = useActiveSection(ids);
   const [open, setOpen] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/admin/session")
-      .then(r => r.json())
-      .then(d => setIsAdmin(d?.ok === true))
-      .catch(() => {});
-  }, []);
 
   function onPick(id: SectionId) {
     scrollToSection(id);
@@ -80,13 +72,24 @@ export function TopNav({ siteContent }: { siteContent: SiteContent }) {
             );
           })}
           <Link
+            href="/timeline/"
+            className="px-3 py-1.5 text-[13px] rounded-full transition-colors border border-transparent text-[color:var(--muted)] hover:text-[color:var(--text)] hover:bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)]"
+          >
+            时间流
+          </Link>
+          <Link
             href="/posts"
             className="px-3 py-1.5 text-[13px] rounded-full transition-colors border border-transparent text-[color:var(--muted)] hover:text-[color:var(--text)] hover:bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)]"
           >
             文章
           </Link>
-          {isAdmin && (
-            <Link
+          <Link
+            href="/photos"
+            className="px-3 py-1.5 text-[13px] rounded-full transition-colors border border-transparent text-[color:var(--muted)] hover:text-[color:var(--text)] hover:bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)]"
+          >
+            相册
+          </Link>
+          <Link
               href="/admin"
               target="_blank"
               className="ml-2 flex items-center gap-1.5 rounded-full border border-[color:color-mix(in_srgb,var(--accent)_35%,var(--border))] px-3 py-2 text-sm text-[color:var(--accent)] transition-colors hover:bg-[color:color-mix(in_srgb,var(--accent)_18%,transparent)]"
@@ -95,7 +98,6 @@ export function TopNav({ siteContent }: { siteContent: SiteContent }) {
               <Settings size={14} />
               后台
             </Link>
-          )}
           <div className="w-2" />
           <ThemeToggle />
         </nav>
@@ -135,6 +137,41 @@ export function TopNav({ siteContent }: { siteContent: SiteContent }) {
                 </button>
               );
             })}
+            <Link
+              href="/timeline/"
+              className="flex items-center justify-between rounded-xl border border-transparent px-4 py-3 text-sm transition-colors hover:border-[color:var(--border)] hover:bg-[color:var(--panel)]"
+              onClick={() => setOpen(false)}
+            >
+              <span>时间流</span>
+              <span className="text-xs text-[color:var(--muted)]">日记 + 笔记</span>
+            </Link>
+            <Link
+              href="/posts"
+              className="flex items-center justify-between rounded-xl border border-transparent px-4 py-3 text-sm transition-colors hover:border-[color:var(--border)] hover:bg-[color:var(--panel)]"
+              onClick={() => setOpen(false)}
+            >
+              <span>文章</span>
+              <span className="text-xs text-[color:var(--muted)]">公开笔记</span>
+            </Link>
+            <Link
+              href="/photos"
+              className="flex items-center justify-between rounded-xl border border-transparent px-4 py-3 text-sm transition-colors hover:border-[color:var(--border)] hover:bg-[color:var(--panel)]"
+              onClick={() => setOpen(false)}
+            >
+              <span>相册</span>
+              <span className="text-xs text-[color:var(--muted)]">照片集</span>
+            </Link>
+            <Link
+              href="/admin"
+              className="flex items-center justify-between rounded-xl border border-[color:color-mix(in_srgb,var(--accent)_32%,var(--border))] px-4 py-3 text-sm text-[color:var(--accent)] transition-colors hover:bg-[color:color-mix(in_srgb,var(--accent)_12%,transparent)]"
+              onClick={() => setOpen(false)}
+            >
+              <span className="flex items-center gap-2">
+                <Settings size={14} />
+                后台
+              </span>
+              <span className="text-xs">控制台</span>
+            </Link>
           </div>
         </div>
       ) : null}

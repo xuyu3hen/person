@@ -24,9 +24,5 @@ describe("site-data", () => {
     expect(site.title.length).toBeGreaterThan(0);
     expect(site.email.includes("@")).toBe(true);
   });
-
-  it("publications is an array", () => {
-    expect(Array.isArray(site.publications)).toBe(true);
-  });
 });
 

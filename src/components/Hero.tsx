@@ -5,25 +5,9 @@ import { motion, useScroll, useTransform } from "framer-motion";
 
 import type { SiteContent } from "@/lib/site-content";
 import { Starfield } from "./Starfield";
-import { TodayPlansPanel } from "./TodayPlansPanel";
 import { TypewriterCarousel } from "./TypewriterCarousel";
 
-type TodayPlan = {
-  id: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  title: string;
-  done: boolean;
-};
-
-export function Hero({
-  siteContent,
-  todayPlans,
-}: {
-  siteContent: SiteContent;
-  todayPlans?: TodayPlan[];
-}) {
+export function Hero({ siteContent }: { siteContent: SiteContent }) {
   const github = siteContent.socials.find((x) => x.label === "GitHub")?.href;
   const scholar = siteContent.socials.find(
     (x) => x.label === "Google Scholar"
@@ -50,7 +34,7 @@ export function Hero({
       </div>
 
       <div className="container relative pt-14 pb-16 sm:pt-20 sm:pb-20 lg:pt-24 lg:pb-24">
-        <div className="contentGrid grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
+        <div className="contentGrid">
           <div className="card relative overflow-hidden p-6 sm:p-9 lg:p-10">
             <div
               aria-hidden="true"
@@ -110,8 +94,6 @@ export function Hero({
               </div>
             </div>
           </div>
-
-          <TodayPlansPanel plans={todayPlans} />
         </div>
       </div>
     </section>

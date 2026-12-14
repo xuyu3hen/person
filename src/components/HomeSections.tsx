@@ -13,20 +13,12 @@ import { ParallaxSection } from "./ParallaxSection";
 
 interface HomeSectionsProps {
   siteContent: SiteContent;
-  todayPlans?: {
-    id: string;
-    date: string;
-    startTime: string;
-    endTime: string;
-    title: string;
-    done: boolean;
-  }[];
 }
 
-export function HomeSections({ siteContent, todayPlans }: HomeSectionsProps) {
+export function HomeSections({ siteContent }: HomeSectionsProps) {
   return (
     <>
-      <Hero siteContent={siteContent} todayPlans={todayPlans} />
+      <Hero siteContent={siteContent} />
       <ParallaxSection offset={-8}>
         <About siteContent={siteContent} />
       </ParallaxSection>

@@ -47,26 +47,20 @@ const experience = [
       "系统学习数据结构、操作系统、计算机网络等核心课程，打下扎实工程基础。",
     ],
   },
-  {
-    org: "湖北省实验中学",
-    role: "高中 · 理科",
-    time: "2015 — 2018",
-    bullets: ["理科方向学习，为后续计算机专业学习奠定基础。"],
-  },
 ];
 
 const researchAreas = [
   {
-    title: "Android 客户端开发",
-    keywords: ["Flutter", "Android", "手持机"],
+    title: "AI Agent 应用",
+    keywords: ["LLM", "Agent", "工具调用"],
     description:
-      "面向铁路机务/客运场景的安卓手持机客户端开发，基于 Flutter 跨平台框架，覆盖检修、派工、调车、票务核销等核心业务，支持多环境打包与 CI/CD 自动化发布。",
+      "围绕铁路机务/客运等真实业务场景构建 AI Agent 应用：任务拆解、工具调用、知识检索与流程编排，让智能体稳定地完成复杂业务闭环。",
   },
   {
-    title: "业务系统工程化",
-    keywords: ["架构", "可维护性", "自动化"],
+    title: "Agent 工程化",
+    keywords: ["架构", "评测", "自动化"],
     description:
-      "从业务流程出发设计客户端架构：模块化拆分、状态管理、网络层封装、版本管理与自动化构建脚本，提升团队协作效率与交付质量。",
+      "从业务流程出发设计 Agent 系统：模块化拆分、工具编排、上下文管理与评测体系，提升智能体的稳定性与交付质量。",
   },
   {
     title: "Web 个人系统",
@@ -113,45 +107,41 @@ const projects = [
 
 const about = {
   description:
-    "客户端开发工程师，专注于安卓手持机应用开发与业务系统工程化。工作之余坚持健身减脂，规律生活，持续迭代。",
+    "AI Agent 工程师，专注于 AI Agent 应用设计与业务系统工程化。工作之余坚持健身减脂，规律生活，持续迭代。",
   systemLabel: "System Mindset",
-  tags: ["Android", "Flutter", "客户端开发", "健身减脂中", "规律生活"],
+  tags: ["AI Agent", "LLM", "工程化", "健身减脂中", "规律生活"],
   mbti: "INTJ",
   mbtiLabel: "Architect · 建筑师",
 };
 
 const researchSection = {
   description:
-    "围绕安卓客户端开发与业务系统工程化，展示我持续投入的技术方向、工程实践与技术栈。",
+    "围绕 AI Agent 应用与业务系统工程化，展示我持续投入的技术方向、工程实践与技术栈。",
   stats: [
-    { label: "Flutter/Dart", value: 85 },
-    { label: "Android 原生", value: 72 },
+    { label: "AI Agent", value: 85 },
+    { label: "LLM 应用", value: 80 },
     { label: "前端/全栈", value: 75 },
     { label: "工程化/CI", value: 78 },
   ],
   methodologyTitle: "方法论",
   methodologyDescription:
-    "从业务流程出发拆解问题：模块化设计、可维护架构、自动化构建与版本管理，让交付稳定可控、迭代可持续。",
+    "从真实业务场景出发拆解问题：任务编排、工具调用、上下文工程与评测迭代，让智能体稳定可控、持续演进。",
   methodologyTags: [
-    "Modularization",
-    "State Management",
-    "CI/CD",
-    "Multi-Flavor",
+    "Agent Design",
+    "Tool Use",
+    "Context Engineering",
+    "Evaluation",
     "Automation",
   ],
 };
 
 const heroPatch = {
   description:
-    "客户端开发工程师，专注安卓手持机应用开发。用工程化方式整理工作、生活与长期目标，持续迭代。",
-  focus: { label: "Focus", value: "Android Client x Flutter" },
+    "AI Agent 工程师，专注 AI Agent 应用设计与业务系统工程化。用工程化方式整理工作、生活与长期目标，持续迭代。",
+  focus: { label: "Focus", value: "AI Agent x LLM" },
   mode: { label: "Mode", value: "Build in Public, Think in Systems" },
-  stack: { label: "Stack", value: "Flutter · Dart · Next.js · TS" },
+  stack: { label: "Stack", value: "AI Agent · LLM · Next.js · TS" },
 };
-
-// 学术成果区块数据来自 journal_papers 表，一并清空
-const deletedPapers = await sql`DELETE FROM journal_papers RETURNING id`;
-console.log("已清空论文条数:", deletedPapers.rows.length);
 
 // 取出当前内容 → 在 JS 中整体合并 → 整行写回
 const current = await sql`
@@ -176,7 +166,6 @@ const merged = {
   experience,
   researchAreas,
   projects,
-  publications: [],
   awards: [],
   talks: [],
   about: { ...(existing.about ?? {}), ...about },

@@ -18,17 +18,6 @@ export type Project = {
   featured?: boolean;
 };
 
-export type Publication = {
-  year: number;
-  title: string;
-  authors: string;
-  venue: string;
-  doiUrl?: string;
-  pdfUrl?: string;
-  codeUrl?: string;
-  bibtex?: string;
-};
-
 export type TimelineItem = {
   org: string;
   role: string;
@@ -98,16 +87,16 @@ export const site = {
   ] satisfies SocialLink[],
   researchAreas: [
     {
-      title: "Android 客户端开发",
-      keywords: ["Flutter", "Android", "手持机"],
+      title: "AI Agent 应用",
+      keywords: ["LLM", "Agent", "工具调用"],
       description:
-        "面向铁路机务/客运场景的安卓手持机客户端开发，基于 Flutter 跨平台框架，覆盖检修、派工、调车、票务核销等核心业务，支持多环境打包与 CI/CD 自动化发布。",
+        "围绕铁路机务/客运等真实业务场景构建 AI Agent 应用：任务拆解、工具调用、知识检索与流程编排，让智能体稳定地完成复杂业务闭环。",
     },
     {
-      title: "业务系统工程化",
-      keywords: ["架构", "可维护性", "自动化"],
+      title: "Agent 工程化",
+      keywords: ["架构", "评测", "自动化"],
       description:
-        "从业务流程出发设计客户端架构：模块化拆分、状态管理、网络层封装、版本管理与自动化构建脚本，提升团队协作效率与交付质量。",
+        "从业务流程出发设计 Agent 系统：模块化拆分、工具编排、上下文管理与评测体系，提升智能体的稳定性与交付质量。",
     },
     {
       title: "Web 个人系统",
@@ -117,7 +106,6 @@ export const site = {
     },
   ] satisfies ResearchArea[],
   projects,
-  publications: [] satisfies Publication[],
   experience: [
     {
       org: "武汉楚科研发部（原武汉铁路局信息所）",
@@ -136,12 +124,6 @@ export const site = {
         "第一学期就读于土木工程专业，第二学期起转专业至计算机科学与技术。",
         "系统学习数据结构、操作系统、计算机网络等核心课程，打下扎实工程基础。",
       ],
-    },
-    {
-      org: "湖北省实验中学",
-      role: "高中 · 理科",
-      time: "2015 — 2018",
-      bullets: ["理科方向学习，为后续计算机专业学习奠定基础。"],
     },
   ] satisfies TimelineItem[],
   awards: [] satisfies AwardOrTalk[],

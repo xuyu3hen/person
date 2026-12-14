@@ -3,7 +3,6 @@ import { isSectionId } from "./sections";
 import type {
   AwardOrTalk,
   Project,
-  Publication,
   ResearchArea,
   SocialLink,
   TimelineItem,
@@ -96,7 +95,6 @@ export type SiteContent = {
   experience: TimelineItem[];
   awards: AwardOrTalk[];
   talks: AwardOrTalk[];
-  publications: Publication[];
   contactSection: ContactSectionContent;
   footer: FooterContent;
 };
@@ -126,7 +124,7 @@ export const defaultSiteContent: SiteContent = {
   socials: [...site.socials],
   hero: {
     description:
-      "用工程化方式整理生活、知识与长期目标，把研究、开发和个人系统做成一个持续迭代的产品。",
+      "AI Agent 工程师，专注 AI Agent 应用设计与业务系统工程化。用工程化方式整理工作、生活与长期目标，持续迭代。",
     badgeLabel: "Personal Operating System",
     carouselTexts: [
       "Stay hungry, stay foolish.",
@@ -136,7 +134,7 @@ export const defaultSiteContent: SiteContent = {
     ],
     focus: {
       label: "Focus",
-      value: "Android Client x Flutter",
+      value: "AI Agent x LLM",
     },
     mode: {
       label: "Mode",
@@ -144,32 +142,32 @@ export const defaultSiteContent: SiteContent = {
     },
     stack: {
       label: "Stack",
-      value: "Flutter · Dart · Next.js · TS",
+      value: "AI Agent · LLM · Next.js · TS",
     },
   },
   about: {
-    description: "客户端开发工程师，专注于安卓手持机应用开发与业务系统工程化。工作之余坚持健身减脂，规律生活，持续迭代。",
+    description: "AI Agent 工程师，专注于 AI Agent 应用设计与业务系统工程化。工作之余坚持健身减脂，规律生活，持续迭代。",
     systemLabel: "System Mindset",
-    tags: ["Android", "Flutter", "客户端开发", "健身减脂中", "规律生活"],
+    tags: ["AI Agent", "LLM", "工程化", "健身减脂中", "规律生活"],
     mbti: "INTJ",
     mbtiLabel: "Architect · 建筑师",
   },
   researchSection: {
-    description: "围绕安卓客户端开发与业务系统工程化，展示我持续投入的技术方向、工程实践与技术栈。",
+    description: "围绕 AI Agent 应用与业务系统工程化，展示我持续投入的技术方向、工程实践与技术栈。",
     stats: [
-      { label: "Flutter/Dart", value: 85 },
-      { label: "Android 原生", value: 72 },
+      { label: "AI Agent", value: 85 },
+      { label: "LLM 应用", value: 80 },
       { label: "前端/全栈", value: 75 },
       { label: "工程化/CI", value: 78 },
     ],
     methodologyTitle: "方法论",
     methodologyDescription:
-      "从业务流程出发拆解问题：模块化设计、可维护架构、自动化构建与版本管理，让交付稳定可控、迭代可持续。",
+      "从真实业务场景出发拆解问题：任务编排、工具调用、上下文工程与评测迭代，让智能体稳定可控、持续演进。",
     methodologyTags: [
-      "Modularization",
-      "State Management",
-      "CI/CD",
-      "Multi-Flavor",
+      "Agent Design",
+      "Tool Use",
+      "Context Engineering",
+      "Evaluation",
       "Automation",
     ],
   },
@@ -188,7 +186,6 @@ export const defaultSiteContent: SiteContent = {
   experience: [...site.experience],
   awards: [...site.awards],
   talks: [...site.talks],
-  publications: [...site.publications],
   contactSection: {
     description: "像产品 landing page 的结尾一样，给出最直接的联系入口和可信的身份链接。",
   },
@@ -326,32 +323,6 @@ function normalizeAwardsOrTalks(value: unknown, fallbackItems: AwardOrTalk[]): A
   });
 }
 
-function normalizePublications(value: unknown): Publication[] {
-  if (!Array.isArray(value)) return defaultSiteContent.publications;
-  return value.map((item, index) => {
-    const fallback = defaultSiteContent.publications[index] ?? {
-      year: new Date().getFullYear(),
-      title: "",
-      authors: "",
-      venue: "",
-    };
-    const row = isRecord(item) ? item : {};
-    return {
-      year:
-        typeof row.year === "number" && Number.isFinite(row.year)
-          ? row.year
-          : fallback.year,
-      title: stringOrFallback(row.title, fallback.title),
-      authors: stringOrFallback(row.authors, fallback.authors),
-      venue: stringOrFallback(row.venue, fallback.venue),
-      doiUrl: stringOrFallback(row.doiUrl, fallback.doiUrl ?? ""),
-      pdfUrl: stringOrFallback(row.pdfUrl, fallback.pdfUrl ?? ""),
-      codeUrl: stringOrFallback(row.codeUrl, fallback.codeUrl ?? ""),
-      bibtex: stringOrFallback(row.bibtex, fallback.bibtex ?? ""),
-    };
-  });
-}
-
 function normalizeResearchStats(value: unknown): ResearchStat[] {
   if (!Array.isArray(value)) return defaultSiteContent.researchSection.stats;
   return value.map((item, index) => {
@@ -468,7 +439,6 @@ export function normalizeSiteContent(value: unknown): SiteContent {
     experience: normalizeTimelineItems(row.experience),
     awards: normalizeAwardsOrTalks(row.awards, defaultSiteContent.awards),
     talks: normalizeAwardsOrTalks(row.talks, defaultSiteContent.talks),
-    publications: normalizePublications(row.publications),
     contactSection: {
       description: stringOrFallback(
         contactSection.description,

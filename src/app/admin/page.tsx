@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   format,
@@ -16,37 +17,18 @@ import {
 } from "date-fns";
 import { DailyChart } from "@/components/DailyChart";
 import { BodyShapeTab } from "@/components/admin/BodyShapeTab";
-import { BookNotesTab } from "@/components/admin/BookNotesTab";
-import { DiaryTab } from "@/components/admin/DiaryTab";
-import { PapersTab } from "@/components/admin/PapersTab";
+import { PhotosTab } from "@/components/admin/PhotosTab";
 import { SiteContentTab } from "@/components/admin/SiteContentTab";
+import type { DiaryEntry } from "@/lib/diary";
 
 import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import {
-  BookOpenText,
+  ArrowLeft,
   Bot,
-  BrainCircuit,
-  CalendarDays,
   Dumbbell,
   FileStack,
   FileText,
   HeartPulse,
+  Images,
   LayoutDashboard,
   Layers3,
   LockKeyhole,
@@ -68,35 +50,11 @@ type Note = {
   updatedAt: string;
 };
 
-type Plan = {
-  id: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  title: string;
-  done: boolean;
-  sortOrder: number;
-  createdAt: string;
-  updatedAt: string;
-};
-
 type Daily = {
   id: string;
   date: string;
   weight: number | null;
   masturbated: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
-
-type Paper = {
-  id: string;
-  title: string;
-  authors: string;
-  year: number;
-  journal: string;
-  pdfUrl: string | null;
-  bibtex: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -155,92 +113,12 @@ function formatPrivateHabitLabel(value: boolean) {
 type AdminTab =
   | "site"
   | "notes"
-  | "diary"
-  | "plans"
   | "daily"
   | "private"
   | "bodyshape"
-  | "books"
-  | "papers"
+  | "photos"
   | "documents"
   | "chat";
-
-function SortablePlanItem({
-  plan,
-  updatePlan,
-  deletePlan,
-}: {
-  plan: Plan;
-  updatePlan: (plan: Plan, patch: Partial<Plan>) => void;
-  deletePlan: (id: string) => void;
-}) {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
-    id: plan.id,
-  });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
-
-  return (
-    <div ref={setNodeRef} style={style} className="card p-4 relative group">
-      <div 
-        {...attributes} 
-        {...listeners} 
-        className="absolute left-2 top-1/2 -translate-y-1/2 cursor-grab opacity-0 group-hover:opacity-100 transition-opacity text-[color:var(--muted)] hover:text-[color:var(--text)] p-2"
-        title="拖拽排序"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg>
-      </div>
-      <div className="flex items-start justify-between gap-3 pl-6">
-        <div className="flex items-start gap-3">
-          <input
-            className="mt-1"
-            type="checkbox"
-            checked={plan.done}
-            onChange={(e) => updatePlan(plan, { done: e.target.checked })}
-          />
-          <div>
-            <div className={`text-sm font-semibold tracking-tight ${plan.done ? 'line-through text-[color:var(--muted)]' : ''}`}>
-              {plan.title}
-            </div>
-            <div className="mt-1 text-xs text-[color:var(--muted)]">
-              {plan.startTime}
-              {plan.endTime ? ` - ${plan.endTime}` : ""}
-            </div>
-          </div>
-        </div>
-        <button className="button" onClick={() => deletePlan(plan.id)}>
-          删除
-        </button>
-      </div>
-
-      <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[140px_140px_1fr_auto] pl-6">
-        <input
-          className="rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-2"
-          type="time"
-          value={plan.startTime}
-          onChange={(e) => updatePlan(plan, { startTime: e.target.value })}
-        />
-        <input
-          className="rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-2"
-          type="time"
-          value={plan.endTime}
-          onChange={(e) => updatePlan(plan, { endTime: e.target.value })}
-        />
-        <input
-          className="rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-2"
-          value={plan.title}
-          onChange={(e) => updatePlan(plan, { title: e.target.value })}
-        />
-        <div className="text-xs text-[color:var(--muted)] self-center">
-          {plan.done ? "已完成" : "进行中"}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function AdminPage() {
   const [checking, setChecking] = useState(true);
@@ -249,12 +127,10 @@ export default function AdminPage() {
   const [tab, setTab] = useState<AdminTab>("notes");
 
   const [notes, setNotes] = useState<Note[]>([]);
-  const [plans, setPlans] = useState<Plan[]>([]);
   const [daily, setDaily] = useState<Daily | null>(null);
   const [dailyHistory, setDailyHistory] = useState<Daily[]>([]);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [papers, setPapers] = useState<Paper[]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
+  const [diaryEntries, setDiaryEntries] = useState<DiaryEntry[]>([]);
 
   const [loginPassword, setLoginPassword] = useState("");
 
@@ -295,24 +171,9 @@ export default function AdminPage() {
     );
   }, [notes, noteSearch]);
 
-  const [planStart, setPlanStart] = useState(() => {
-    const d = new Date();
-    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  });
-  const [planEnd, setPlanEnd] = useState(() => {
-    const d = new Date();
-    d.setHours(d.getHours() + 1);
-    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  });
-  const [planTitle, setPlanTitle] = useState("");
-  const [planDate, setPlanDate] = useState(todayYmd());
-  const [planViewMode, setPlanViewMode] = useState<"list" | "calendar">("list");
-
   const [dailyDate, setDailyDate] = useState(todayYmd());
   const [dailyWeight, setDailyWeight] = useState("");
   const [dailyMasturbated, setDailyMasturbated] = useState(false);
-  const [reportGenerating, setReportGenerating] = useState(false);
-  const [aiReport, setAiReport] = useState<string>("");
 
   const [docTitle, setDocTitle] = useState("");
   const [docType, setDocType] = useState("certificate");
@@ -392,20 +253,19 @@ export default function AdminPage() {
   async function refreshAll() {
     setStatus("同步中…");
     try {
-      const [ns, ps, d, dh, p, docs] = await Promise.all([
+      const [ns, d, dh, docs] = await Promise.all([
         api<Note[]>("/api/admin/notes/"),
-        api<Plan[]>(`/api/admin/plans/?date=${planDate}`),
         api<Daily | null>(`/api/admin/dailies/?date=${dailyDate}`),
-        api<Daily[]>(`/api/admin/dailies/?date=all`),
-        api<Paper[]>("/api/admin/papers/"),
+        api<Daily[]>("/api/admin/dailies/?date=all"),
         api<Document[]>("/api/admin/documents/"),
       ]);
       setNotes(ns);
-      setPlans(ps);
       setDaily(d);
       setDailyHistory(dh);
-      setPapers(p);
       setDocuments(docs);
+      api<DiaryEntry[]>("/api/admin/diary/?limit=20")
+        .then(setDiaryEntries)
+        .catch(() => setDiaryEntries([]));
       setStatus("已同步");
     } catch (e: unknown) {
       setStatus(`同步失败：${errorMessage(e)}`);
@@ -422,23 +282,56 @@ export default function AdminPage() {
     return map;
   }, [notes]);
 
-  const [allPlans, setAllPlans] = useState<Plan[]>([]);
-  useEffect(() => {
-    if (authed && planViewMode === "calendar") {
-      // Fetch all plans for calendar view
-      api<Plan[]>("/api/admin/plans/?date=all").then(setAllPlans).catch(console.error);
-    }
-  }, [authed, planViewMode, plans]); // refetch when plans update (e.g. after save)
-
-  const plansByDate = useMemo(() => {
-    const map: Record<string, Plan[]> = {};
-    allPlans.forEach((p) => {
-      const d = p.date;
-      if (!map[d]) map[d] = [];
-      map[d].push(p);
-    });
-    return map;
-  }, [allPlans]);
+  const recentEntries = useMemo(() => {
+    const items: {
+      id: string;
+      kind: string;
+      title: string;
+      meta: string;
+      timestamp: string;
+      tab?: AdminTab;
+      href?: string;
+    }[] = [
+      ...notes.map((n) => ({
+        id: `note-${n.id}`,
+        kind: "笔记",
+        title: n.title,
+        meta: n.tags.length ? n.tags.join(" · ") : n.visibility,
+        timestamp: n.createdAt,
+        tab: "notes" as const,
+      })),
+      ...diaryEntries.map((entry) => ({
+        id: `diary-${entry.id}`,
+        kind: "日记",
+        title: entry.title,
+        meta: entry.date,
+        timestamp: entry.createdAt,
+        href: "/admin/diary/",
+      })),
+      ...dailyHistory.map((item) => ({
+        id: `daily-${item.id}`,
+        kind: "体重记录",
+        title: item.weight !== null ? `${item.weight} kg` : "未记录体重",
+        meta: item.date,
+        timestamp: item.createdAt,
+        tab: "daily" as const,
+      })),
+      ...documents.map((doc) => ({
+        id: `doc-${doc.id}`,
+        kind: "文档",
+        title: doc.title,
+        meta: doc.type,
+        timestamp: doc.createdAt,
+        tab: "documents" as const,
+      })),
+    ];
+    return items
+      .sort(
+        (a, b) =>
+          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+      )
+      .slice(0, 20);
+  }, [notes, diaryEntries, dailyHistory, documents]);
 
   const calendarDays = useMemo(() => {
     const start = startOfWeek(startOfMonth(calendarMonth));
@@ -467,7 +360,6 @@ export default function AdminPage() {
     } finally {
       setAuthed(false);
       setNotes([]);
-      setPlans([]);
       setEditingId("");
       setViewingId("");
       setDaily(null);
@@ -537,111 +429,6 @@ export default function AdminPage() {
       if (viewingId === id) {
         setViewingId("");
       }
-      await refreshAll();
-      setStatus("已删除");
-    } catch (e: unknown) {
-      setStatus(`删除失败：${errorMessage(e)}`);
-    }
-  }
-
-  async function addPlan() {
-    setStatus("保存中…");
-    try {
-      await api("/api/admin/plans/", {
-        method: "POST",
-        body: JSON.stringify({
-          date: planDate,
-          startTime: planStart,
-          endTime: planEnd,
-          title: planTitle,
-          done: false,
-        }),
-      });
-      setPlanTitle("");
-      await refreshAll();
-      setStatus("已保存");
-    } catch (e: unknown) {
-      setStatus(`保存失败：${errorMessage(e)}`);
-    }
-  }
-
-  async function updatePlan(plan: Plan, patch: Partial<Plan>) {
-    const next = { ...plan, ...patch };
-    
-    // Optimistic UI update for 'done' status
-    if ('done' in patch) {
-      setPlans(prev => prev.map(p => p.id === plan.id ? next : p));
-    }
-    
-    setStatus("保存中…");
-    try {
-      await api(`/api/admin/plans/${encodeURIComponent(plan.id)}/`, {
-        method: "PUT",
-        body: JSON.stringify({
-          date: next.date,
-          startTime: next.startTime,
-          endTime: next.endTime,
-          title: next.title,
-          done: next.done,
-        }),
-      });
-      // If marked as done, also add it to daily history note or summary if needed
-      // Currently, it stays in plans until next day. We refresh to keep in sync.
-      await refreshAll();
-      setStatus("已保存");
-    } catch (e: unknown) {
-      setStatus(`保存失败：${errorMessage(e)}`);
-      await refreshAll(); // revert optimistic update on error
-    }
-  }
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 5,
-      },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  );
-
-  async function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-
-    if (over && active.id !== over.id) {
-      // Optimistically update order
-      setPlans((prevPlans) => {
-        const oldIndex = prevPlans.findIndex((i) => i.id === active.id);
-        const newIndex = prevPlans.findIndex((i) => i.id === over.id);
-        const newItems = arrayMove(prevPlans, oldIndex, newIndex);
-        
-        const updates = newItems.map((item: Plan, index: number) => ({
-          id: item.id,
-          sortOrder: index,
-        }));
-        
-        // Send bulk update to server
-        api("/api/admin/plans/", {
-          method: "POST",
-          body: JSON.stringify(updates),
-        }).catch((e) => {
-          setStatus(`排序失败：${errorMessage(e)}`);
-          refreshAll();
-        });
-        
-        return newItems;
-      });
-    }
-  }
-
-  async function deletePlan(id: string) {
-    if (!confirm("确定删除这条计划？")) return;
-    setStatus("删除中…");
-    try {
-      await api(`/api/admin/plans/${encodeURIComponent(id)}/`, {
-        method: "DELETE",
-      });
       await refreshAll();
       setStatus("已删除");
     } catch (e: unknown) {
@@ -778,69 +565,6 @@ export default function AdminPage() {
     }
   }
 
-  async function generateAiReport() {
-    setReportGenerating(true);
-    setAiReport("");
-    setStatus("AI 正在分析过去 7 天的数据...");
-    try {
-      const data = await api<{ report: string }>("/api/admin/chat/report/", {
-        method: "POST",
-        body: JSON.stringify({ days: 7 }),
-      });
-      setAiReport(data.report);
-      setStatus("分析报告已生成");
-    } catch (e: unknown) {
-      setStatus(`生成报告失败：${errorMessage(e)}`);
-    } finally {
-      setReportGenerating(false);
-    }
-  }
-
-  async function breakdownPlan(plan: Plan) {
-    if (!plan.title.trim()) return;
-    setStatus(`正在拆解计划：${plan.title}...`);
-    try {
-      const data = await api<{ subtasks: { title: string }[] }>("/api/admin/chat/plan-breakdown/", {
-        method: "POST",
-        body: JSON.stringify({ goal: plan.title, date: plan.date }),
-      });
-      
-      if (data.subtasks && data.subtasks.length > 0) {
-        // 创建子任务的计划
-        const currentTime = new Date();
-        // 尝试从父任务中解析时间
-        if (plan.startTime) {
-          const [h, m] = plan.startTime.split(':').map(Number);
-          currentTime.setHours(h, m, 0, 0);
-        }
-        
-        for (let i = 0; i < data.subtasks.length; i++) {
-          const task = data.subtasks[i];
-          const st = `${String(currentTime.getHours()).padStart(2, "0")}:${String(currentTime.getMinutes()).padStart(2, "0")}`;
-          currentTime.setMinutes(currentTime.getMinutes() + 30);
-          const et = `${String(currentTime.getHours()).padStart(2, "0")}:${String(currentTime.getMinutes()).padStart(2, "0")}`;
-          
-          await api("/api/admin/plans/", {
-            method: "POST",
-            body: JSON.stringify({
-              id: crypto.randomUUID(),
-              date: plan.date,
-              startTime: st,
-              endTime: et,
-              title: `[拆解] ${task.title}`,
-              done: false,
-              sortOrder: plan.sortOrder + i + 1,
-            }),
-          });
-        }
-        await refreshAll();
-        setStatus("计划已成功拆解并添加至日程！");
-      }
-    } catch (e: unknown) {
-      setStatus(`拆解失败：${errorMessage(e)}`);
-    }
-  }
-
   if (checking) {
     return (
       <div className="appShell container py-16">
@@ -853,7 +577,7 @@ export default function AdminPage() {
     return (
       <div className="appShell container py-20">
         <div className="mx-auto max-w-2xl">
-          <div className="sectionEyebrow">Private Console</div>
+          <div className="flex items-center justify-between gap-3"><div className="sectionEyebrow">Private Console</div><Link href="/" className="inline-flex items-center gap-1 text-xs text-[color:var(--accent)]"><ArrowLeft size={13} />返回前台</Link></div>
           <div className="card mt-4 p-8">
           <div className="text-2xl font-semibold tracking-tight">日记后台</div>
           <div className="mt-3 max-w-xl text-sm leading-7 text-[color:var(--muted)]">
@@ -887,7 +611,12 @@ export default function AdminPage() {
 
   const navGroups: {
     title: string;
-    items: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[];
+    items: {
+      id: string;
+      label: string;
+      icon: typeof LayoutDashboard;
+      href?: string;
+    }[];
   }[] = [
     {
       title: "Brand",
@@ -897,8 +626,7 @@ export default function AdminPage() {
       title: "Capture",
       items: [
         { id: "notes", label: "笔记", icon: NotebookPen },
-        { id: "diary", label: "日记", icon: ScrollText },
-        { id: "plans", label: "今日计划", icon: CalendarDays },
+        { id: "diary", label: "日记", icon: ScrollText, href: "/admin/diary/" },
       ],
     },
     {
@@ -912,8 +640,7 @@ export default function AdminPage() {
     {
       title: "Assets",
       items: [
-        { id: "books", label: "读书笔记", icon: BookOpenText },
-        { id: "papers", label: "论文管理", icon: BrainCircuit },
+        { id: "photos", label: "相册", icon: Images },
         { id: "documents", label: "简历与证书", icon: FileText },
         { id: "chat", label: "AI 助手", icon: Bot },
       ],
@@ -945,22 +672,37 @@ export default function AdminPage() {
               <div className="flex flex-col gap-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const active = tab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      className={`flex items-center justify-between rounded-2xl px-4 py-3 text-left transition-all ${
-                        active
-                          ? "bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_28%,transparent),color-mix(in_srgb,var(--accent-strong)_16%,transparent))] text-[color:var(--text)] shadow-[0_14px_34px_color-mix(in_srgb,var(--accent)_12%,transparent)]"
-                          : "hover:bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)] text-[color:var(--muted)]"
-                      }`}
-                      onClick={() => setTab(item.id)}
-                    >
+                  const active = !item.href && tab === item.id;
+                  const className = `flex items-center justify-between rounded-2xl px-4 py-3 text-left transition-all ${
+                    active
+                      ? "bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_28%,transparent),color-mix(in_srgb,var(--accent-strong)_16%,transparent))] text-[color:var(--text)] shadow-[0_14px_34px_color-mix(in_srgb,var(--accent)_12%,transparent)]"
+                      : "hover:bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)] text-[color:var(--muted)]"
+                  }`;
+                  const inner = (
+                    <>
                       <div className="flex items-center gap-3">
                         <Icon size={16} className={active ? "text-[color:var(--accent)]" : ""} />
                         <span className="text-sm">{item.label}</span>
                       </div>
                       {active ? <Sparkles size={14} className="text-[color:var(--accent)]" /> : null}
+                    </>
+                  );
+
+                  if (item.href) {
+                    return (
+                      <Link key={item.id} href={item.href} className={className}>
+                        {inner}
+                      </Link>
+                    );
+                  }
+
+                  return (
+                    <button
+                      key={item.id}
+                      className={className}
+                      onClick={() => setTab(item.id as AdminTab)}
+                    >
+                      {inner}
                     </button>
                   );
                 })}
@@ -980,6 +722,13 @@ export default function AdminPage() {
             <RefreshCw size={14} />
             同步数据
           </button>
+          <Link
+            href="/"
+            className="button w-full flex items-center justify-center gap-2"
+          >
+            <ArrowLeft size={14} />
+            返回前台
+          </Link>
           <button className="button w-full" onClick={onLogout}>
             退出登录
           </button>
@@ -1002,35 +751,70 @@ export default function AdminPage() {
           </div>
         </div>
 
-        <div className="mb-8 grid grid-cols-2 gap-4 xl:grid-cols-4">
-          {[
-            { label: "Notes", value: notes.length, hint: "知识捕捉", icon: NotebookPen },
-            { label: "Plans", value: plans.filter((item) => !item.done).length, hint: "未完成事项", icon: CalendarDays },
-            { label: "Signals", value: dailyHistory.length, hint: "已记录天数", icon: HeartPulse },
-            { label: "Assets", value: documents.length, hint: "文档与资料", icon: FileText },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.label} className="card p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-[11px] uppercase tracking-[0.18em] text-[color:var(--muted)]">
-                      {item.label}
-                    </div>
-                    <div className="mt-3 text-3xl font-semibold tracking-tight">
-                      {item.value}
-                    </div>
-                    <div className="mt-2 text-sm text-[color:var(--muted)]">
-                      {item.hint}
-                    </div>
-                  </div>
-                  <div className="rounded-2xl border border-[color:color-mix(in_srgb,var(--accent)_25%,var(--border))] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] p-3">
-                    <Icon size={18} className="text-[color:var(--accent)]" />
-                  </div>
-                </div>
+        <div className="mb-8 card p-5">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <div className="text-base font-semibold tracking-tight">最近内容</div>
+              <div className="mt-1 text-xs text-[color:var(--muted)]">
+                按时间倒序展示你填写的笔记、日记、体重记录与文档。
               </div>
-            );
-          })}
+            </div>
+            <div className="text-xs text-[color:var(--muted)]">
+              共 {recentEntries.length} 条
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-col">
+            {recentEntries.length ? (
+              recentEntries.map((item) => {
+                const content = (
+                  <>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="shrink-0 rounded-full border border-[color:var(--border)] px-2.5 py-0.5 text-[11px] text-[color:var(--muted)]">
+                        {item.kind}
+                      </span>
+                      <span className="truncate text-sm font-medium">
+                        {item.title || "未命名"}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-[3.6rem] text-xs text-[color:var(--muted)]">
+                      <span>{item.meta}</span>
+                      <span>
+                        {new Date(item.timestamp).toLocaleString("zh-CN", {
+                          month: "2-digit",
+                          day: "2-digit",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
+                  </>
+                );
+
+                const rowClass =
+                  "flex flex-col gap-1 border-t border-[color:var(--border)] py-3 text-left first:border-t-0 first:pt-0 hover:text-[color:var(--accent)]";
+
+                return item.href ? (
+                  <Link key={item.id} href={item.href} className={rowClass}>
+                    {content}
+                  </Link>
+                ) : (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={rowClass}
+                    onClick={() => item.tab && setTab(item.tab)}
+                  >
+                    {content}
+                  </button>
+                );
+              })
+            ) : (
+              <div className="text-sm text-[color:var(--muted)]">
+                还没有填写内容。
+              </div>
+            )}
+          </div>
         </div>
 
         {tab === "notes" && (
@@ -1370,175 +1154,6 @@ export default function AdminPage() {
           </div>
         )}
 
-        {tab === "diary" && <DiaryTab />}
-
-        {tab === "plans" && (
-          <div className="card p-5">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <div className="text-base font-semibold tracking-tight">
-                  工作计划
-                </div>
-                <div className="mt-2 text-xs text-[color:var(--muted)]">
-                  可规定时间段，勾选完成。
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  className={`text-xs px-2 py-1 rounded ${planViewMode === "list" ? "bg-[color:var(--accent)] text-white" : "bg-[color:var(--panel)]"}`}
-                  onClick={() => setPlanViewMode("list")}
-                >
-                  列表
-                </button>
-                <button
-                  className={`text-xs px-2 py-1 rounded ${planViewMode === "calendar" ? "bg-[color:var(--accent)] text-white" : "bg-[color:var(--panel)]"}`}
-                  onClick={() => setPlanViewMode("calendar")}
-                >
-                  日历
-                </button>
-              </div>
-            </div>
-
-            {planViewMode === "list" ? (
-              <>
-                <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-[140px_140px_140px_1fr_auto]">
-                  <input
-                    type="date"
-                    className="rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm"
-                    value={planDate}
-                    onChange={(e) => setPlanDate(e.target.value)}
-                  />
-                  <input
-                    className="rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm"
-                    type="time"
-                    value={planStart}
-                    onChange={(e) => setPlanStart(e.target.value)}
-                  />
-                  <input
-                    className="rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm"
-                    type="time"
-                    value={planEnd}
-                    onChange={(e) => setPlanEnd(e.target.value)}
-                  />
-                  <input
-                    className="rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3"
-                    value={planTitle}
-                    onChange={(e) => setPlanTitle(e.target.value)}
-                    placeholder="计划事项"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") addPlan();
-                    }}
-                  />
-                  <button className="button buttonPrimary" onClick={addPlan}>
-                    添加
-                  </button>
-                </div>
-
-                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                  <SortableContext items={plans.map((p) => p.id)} strategy={verticalListSortingStrategy}>
-                    <div className="mt-5 flex flex-col gap-2">
-                      {plans.length ? (
-                        plans.map((p) => (
-                          <div key={p.id} className="group relative">
-                            <SortablePlanItem plan={p} updatePlan={updatePlan} deletePlan={deletePlan} />
-                            <button
-                              className="absolute right-[4.5rem] top-1/2 -translate-y-1/2 text-[10px] text-[color:var(--accent)] opacity-0 group-hover:opacity-100 transition-opacity px-2 py-1 rounded bg-[color:var(--panel)] border border-[color:var(--border)]"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                breakdownPlan(p);
-                              }}
-                              title="使用 DeepSeek 自动拆解任务"
-                            >
-                              AI 拆解
-                            </button>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="text-sm text-[color:var(--muted)]">
-                          {planDate === todayYmd() ? "今天还没有计划。" : "该日期没有计划。"}
-                        </div>
-                      )}
-                    </div>
-                  </SortableContext>
-                </DndContext>
-              </>
-            ) : (
-              <div className="flex flex-col flex-1 mt-5 h-[70vh] min-h-[600px] overflow-hidden">
-                <div className="flex items-center justify-between mb-4">
-                  <button
-                    className="button px-2"
-                    onClick={() => setCalendarMonth((m) => subMonths(m, 1))}
-                  >
-                    &lt;
-                  </button>
-                  <div className="text-base font-semibold text-center">
-                    {format(calendarMonth, "yyyy年MM月")}
-                  </div>
-                  <button
-                    className="button px-2"
-                    onClick={() => setCalendarMonth((m) => addMonths(m, 1))}
-                  >
-                    &gt;
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-7 gap-2 text-center text-sm font-medium text-[color:var(--muted)] mb-2">
-                  {["日", "一", "二", "三", "四", "五", "六"].map((d) => (
-                    <div key={d} className="py-2">{d}</div>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-7 gap-2 flex-1 auto-rows-fr overflow-y-auto no-scrollbar pb-2">
-                  {calendarDays.map((day) => {
-                    const dStr = format(day, "yyyy-MM-dd");
-                    const dayPlans = plansByDate[dStr] || [];
-                    const isCurMonth = isSameMonth(day, calendarMonth);
-                    const isTodayDay = isToday(day);
-
-                    return (
-                      <div
-                        key={dStr}
-                        className={`border rounded-xl p-2 flex flex-col overflow-hidden cursor-pointer transition-all min-h-[100px] ${
-                          isCurMonth
-                            ? "border-[color:var(--border)] bg-[color:var(--panel)] hover:bg-[color:color-mix(in_srgb,var(--panel)_80%,transparent)] shadow-sm"
-                            : "border-transparent opacity-40 bg-[color:color-mix(in_srgb,var(--panel)_30%,transparent)]"
-                        } ${isTodayDay ? "ring-2 ring-[color:var(--accent)]" : ""}`}
-                        onClick={() => {
-                          setPlanDate(dStr);
-                          setPlanViewMode("list");
-                        }}
-                      >
-                        <div
-                          className={`text-right text-sm mb-2 ${
-                            isTodayDay ? "text-[color:var(--accent)] font-bold" : "text-[color:var(--muted)] font-medium"
-                          }`}
-                        >
-                          {format(day, "d")}
-                        </div>
-                        <div className="flex flex-col gap-1.5 overflow-y-auto no-scrollbar">
-                          {dayPlans.map((p) => (
-                            <div
-                              key={p.id}
-                              className={`text-xs truncate rounded-md px-2 py-1 transition-colors ${
-                                p.done
-                                  ? "bg-[color:color-mix(in_srgb,var(--muted)_15%,transparent)] text-[color:var(--muted)] line-through"
-                                  : "bg-[color:color-mix(in_srgb,var(--accent)_15%,transparent)] hover:bg-[color:color-mix(in_srgb,var(--accent)_25%,transparent)] text-[color:var(--accent)]"
-                              }`}
-                              title={`${p.startTime} ${p.title}`}
-                            >
-                              {p.startTime} {p.title}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
         {tab === "daily" && (
           <div className="card p-6 flex flex-col gap-5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1575,27 +1190,6 @@ export default function AdminPage() {
                 {isSavingDaily ? "保存中..." : `保存 ${dailyDate} 的记录`}
               </button>
             </div>
-
-            <hr className="my-4 border-[color:var(--border)]" />
-            <div className="flex items-center justify-between">
-              <div className="text-md font-semibold tracking-tight">AI 智能周报</div>
-              <button 
-                className="button buttonPrimary text-sm px-4 py-2"
-                onClick={generateAiReport}
-                disabled={reportGenerating}
-              >
-                {reportGenerating ? "生成中..." : "生成过去7天总结"}
-              </button>
-            </div>
-            
-            {aiReport && (
-              <div className="border border-[color:var(--accent)] rounded-xl bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] p-5 mt-2">
-                <div className="text-sm font-semibold text-[color:var(--accent)] mb-3">DeepSeek 生活教练点评：</div>
-                <div className="text-sm leading-relaxed whitespace-pre-wrap">
-                  {aiReport}
-                </div>
-              </div>
-            )}
 
             <hr className="my-4 border-[color:var(--border)]" />
             <div className="text-md font-semibold tracking-tight">数据可视化</div>
@@ -1747,8 +1341,7 @@ export default function AdminPage() {
         )}
 
         {tab === "bodyshape" && <BodyShapeTab />}
-        {tab === "books" && <BookNotesTab />}
-        {tab === "papers" && <PapersTab />}
+        {tab === "photos" && <PhotosTab />}
         {tab === "site" && <SiteContentTab active={tab === "site"} />}
         
         {tab === "documents" && (
