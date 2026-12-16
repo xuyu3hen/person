@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { Footer } from "@/components/Footer";
 import { TopNav } from "@/components/TopNav";
+import { formatDayTime } from "@/lib/date-format";
 import { ensureSchema, getSql } from "@/lib/db";
 import { getSiteContentSafe } from "@/lib/site-content";
 
@@ -55,8 +56,7 @@ export default async function PostDetailPage({ params }: PageProps) {
               <div className="pageMeta">Note</div>
               <h1 className="pageTitle">{title}</h1>
               <div className="mono">
-                发布于 {createdAt.toLocaleString()} · 更新于{" "}
-                {updatedAt.toLocaleString()}
+                发布于 {formatDayTime(createdAt)} · 更新于 {formatDayTime(updatedAt)}
               </div>
               {tags.length ? (
                 <div className="mt-1 flex flex-wrap gap-1.5">

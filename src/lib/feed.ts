@@ -1,13 +1,8 @@
+import { toDayKey } from "./date-format";
 import type { DiaryEntry } from "./diary";
 
 const SITE_TIME_ZONE = "Asia/Shanghai";
 
-const dateFormatter = new Intl.DateTimeFormat("en-CA", {
-  timeZone: SITE_TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
 
 const timeFormatter = new Intl.DateTimeFormat("zh-CN", {
   timeZone: SITE_TIME_ZONE,
@@ -31,12 +26,6 @@ export type FeedItem = {
   sortKey: string;
 };
 
-function toLocalDate(value: string) {
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "";
-  return dateFormatter.format(d);
-}
-
 function toLocalTime(value: string) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "";
@@ -48,7 +37,7 @@ export function diaryToFeedItem(entry: DiaryEntry): FeedItem {
   return {
     type: "diary",
     id: entry.id,
-    date: entry.date,
+    date: toDayKey(entry.date) || toDayKey(entry.createdAt),
     time,
     title: entry.title,
     content: entry.content,
@@ -65,9 +54,10 @@ export function noteToFeedItem(note: {
   title: string;
   content: string;
   tags: string[];
+  entryDate?: string | null;
   createdAt: string;
 }): FeedItem {
-  const date = toLocalDate(note.createdAt);
+  const date = toDayKey(note.entryDate || note.createdAt);
   const time = toLocalTime(note.createdAt);
   return {
     type: "note",

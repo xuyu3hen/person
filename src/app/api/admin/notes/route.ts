@@ -60,7 +60,7 @@ export async function GET(req: NextRequest) {
     await ensureSchema();
     const sql = getSql();
     const result = await sql`
-      SELECT id, title, content, visibility, tags, to_char(entry_date, 'YYYY-MM-DD') AS entry_date, created_at, updated_at
+      SELECT id, title, content, visibility, tags, COALESCE(to_char(entry_date, 'YYYY-MM-DD'), to_char(created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD')) AS entry_date, created_at, updated_at
       FROM journal_notes
       ORDER BY created_at DESC;
     `;
@@ -103,11 +103,11 @@ export async function POST(req: NextRequest) {
         ${cleaned.content},
         ${cleaned.visibility},
         ${JSON.stringify(cleaned.tags)}::jsonb,
-        ${cleaned.entryDate}::date,
+        COALESCE(${cleaned.entryDate}::date, (now() AT TIME ZONE 'Asia/Shanghai')::date),
         ${now}::timestamptz,
         ${now}::timestamptz
       )
-      RETURNING id, title, content, visibility, tags, to_char(entry_date, 'YYYY-MM-DD') AS entry_date, created_at, updated_at;
+      RETURNING id, title, content, visibility, tags, COALESCE(to_char(entry_date, 'YYYY-MM-DD'), to_char(created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD')) AS entry_date, created_at, updated_at;
     `;
 
     const r = result.rows[0] as Record<string, unknown>;

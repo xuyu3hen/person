@@ -71,8 +71,8 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { title, content, date, mood, weather, tags, photos } = body;
 
-    if (!title || !content || !date) {
-      throw Object.assign(new Error("Title, content, and date are required"), { status: 400 });
+    if (!title || !content) {
+      throw Object.assign(new Error("Title and content are required"), { status: 400 });
     }
 
     const now = new Date().toISOString();
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
       INSERT INTO journal_diary (id, date, title, content, mood, weather, tags, photos, created_at, updated_at)
       VALUES (
         ${id},
-        ${date}::date,
+        COALESCE(${date ?? null}::date, (now() AT TIME ZONE 'Asia/Shanghai')::date),
         ${title},
         ${content},
         ${mood || ""},
