@@ -23,10 +23,10 @@ const metadataBase = (() => {
 export const metadata: Metadata = {
   metadataBase,
   title: "迷亭桑的梦想生活",
-  description: "记录与发布：日记、计划、研究与项目。简单、清爽、可持续更新。",
+  description: "记录与发布：日记、文章、相册与项目。简单、清爽、可持续更新。",
   openGraph: {
     title: "迷亭桑的梦想生活",
-    description: "记录与发布：日记、计划、研究与项目。",
+    description: "记录与发布：日记、文章、相册与项目。",
     type: "website",
     images: [{ url: "/og.svg" }],
   },

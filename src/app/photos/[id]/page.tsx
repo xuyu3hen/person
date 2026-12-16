@@ -5,7 +5,10 @@ import { ArrowLeft } from "lucide-react";
 
 import { AlbumGallery } from "@/components/AlbumGallery";
 import type { GalleryPhoto } from "@/components/AlbumGallery";
+import { Footer } from "@/components/Footer";
+import { TopNav } from "@/components/TopNav";
 import { ensureSchema, getSql } from "@/lib/db";
+import { getSiteContentSafe } from "@/lib/site-content";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,6 +41,8 @@ export async function generateMetadata({
 
 export default async function AlbumDetailPage({ params }: PageProps) {
   const { id } = await params;
+  const siteContent = (await getSiteContentSafe()).content;
+
   await ensureSchema();
   const sql = getSql();
 
@@ -75,39 +80,42 @@ export default async function AlbumDetailPage({ params }: PageProps) {
   });
 
   return (
-    <div className="appShell container py-10">
-      <Link
-        href="/photos"
-        className="inline-flex items-center gap-1.5 text-sm text-[color:var(--muted)] transition-colors hover:text-[color:var(--accent)]"
-      >
-        <ArrowLeft size={14} />
-        返回相册
-      </Link>
-
-      <div className="mt-6">
-        <div className="sectionEyebrow">Photo Album</div>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight">
-          {album.title}
-        </h1>
-        {album.description ? (
-          <p className="mt-2 max-w-2xl text-sm leading-7 text-[color:var(--muted)]">
-            {album.description}
-          </p>
-        ) : null}
-        <div className="mt-3 text-[11px] font-mono text-[color:var(--muted)]">
-          {photos.length} 张照片 · 创建于 {album.createdAt.toLocaleDateString()}
-        </div>
-      </div>
-
-      <div className="mt-8">
-        {photos.length ? (
-          <AlbumGallery photos={photos} />
-        ) : (
-          <div className="panelInset rounded-2xl p-10 text-center text-sm text-[color:var(--muted)]">
-            这个相册还没有照片
+    <div className="appShell flex min-h-[100svh] flex-col">
+      <TopNav siteContent={siteContent} />
+      <main className="flex-1">
+        <div className="container pb-20">
+          <div className="pt-8">
+            <Link
+              href="/photos"
+              className="inline-flex items-center gap-1.5 text-[12px] text-[color:var(--muted)] underline-offset-4 transition-colors hover:text-[color:var(--text)] hover:underline"
+            >
+              <ArrowLeft size={13} />
+              返回相册
+            </Link>
           </div>
-        )}
-      </div>
+
+          <div className="pageHeader">
+            <div className="pageMeta">Photo Album</div>
+            <h1 className="pageTitle">{album.title}</h1>
+            {album.description ? (
+              <p className="pageLead">{album.description}</p>
+            ) : null}
+            <div className="mono">
+              {photos.length} 张照片 · 创建于{" "}
+              {album.createdAt.toLocaleDateString()}
+            </div>
+          </div>
+
+          <div className="mt-8">
+            {photos.length ? (
+              <AlbumGallery photos={photos} />
+            ) : (
+              <div className="empty">这个相册还没有照片</div>
+            )}
+          </div>
+        </div>
+      </main>
+      <Footer siteContent={siteContent} />
     </div>
   );
 }

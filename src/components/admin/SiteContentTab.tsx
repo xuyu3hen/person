@@ -22,10 +22,8 @@ type JsonEditors = {
   talks: string;
 };
 
-const inputClass =
-  "rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm";
-const textareaClass =
-  "min-h-[160px] rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm font-mono leading-6";
+const inputClass = "input";
+const textareaClass = "textarea min-h-[160px] font-mono";
 
 function prettyJson(value: unknown) {
   return JSON.stringify(value, null, 2);
@@ -85,8 +83,8 @@ function Panel({
 }) {
   return (
     <div className="card p-6">
-      <div className="text-base font-semibold tracking-tight">{title}</div>
-      <div className="mt-2 text-sm leading-6 text-[color:var(--muted)]">
+      <div className="text-[15px] font-semibold tracking-[-0.01em]">{title}</div>
+      <div className="mt-1.5 text-[12px] leading-6 text-[color:var(--muted)]">
         {description}
       </div>
       <div className="mt-5 flex flex-col gap-4">{children}</div>
@@ -232,8 +230,8 @@ export function SiteContentTab({ active }: { active: boolean }) {
       <div className="card p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="text-lg font-semibold tracking-tight">站点内容总控</div>
-            <div className="mt-2 max-w-3xl text-sm leading-7 text-[color:var(--muted)]">
+            <div className="text-[15px] font-semibold tracking-[-0.01em]">站点内容总控</div>
+            <div className="mt-1.5 max-w-3xl text-[12px] leading-6 text-[color:var(--muted)]">
               前台首页的名称、导航、Hero、技术栈、项目、履历、联系方式和页脚统一从这里读取。
               数组类内容使用 JSON 编辑，保存后首页会直接走这份数据。
             </div>

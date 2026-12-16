@@ -15,9 +15,9 @@ const links = [
 
 export function ContributionGraphs() {
   return (
-    <div className="container sectionPad">
-      <div className="flex flex-wrap items-center justify-center gap-3 text-[13px] text-[color:var(--muted)]">
-        <span>代码仓库</span>
+    <div className="container pb-16">
+      <div className="flex flex-wrap items-center justify-center gap-4 border-t border-[color:var(--border)] pt-6 text-[12px] text-[color:var(--muted)]">
+        <span className="pageMeta">代码仓库</span>
         {links.map((item) => {
           const Icon = item.icon;
           return (
@@ -26,11 +26,11 @@ export function ContributionGraphs() {
               href={item.href}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--border)] px-3 py-1.5 transition-colors hover:border-[color:var(--accent)] hover:text-[color:var(--accent)]"
+              className="inline-flex items-center gap-1.5 text-[color:var(--muted)] underline-offset-4 transition-colors hover:text-[color:var(--text)] hover:underline"
             >
               <Icon size={14} />
               {item.label}
-              <ArrowUpRight size={12} />
+              <ArrowUpRight size={11} />
             </a>
           );
         })}

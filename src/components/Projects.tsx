@@ -13,16 +13,12 @@ function ProjectCard(props: {
   featured?: boolean;
 }) {
   return (
-    <div className="card group flex h-full flex-col p-6">
+    <div className="card flex h-full flex-col p-6">
       <div className="flex items-start justify-between gap-4">
-        <div className="text-[16px] font-semibold tracking-tight">
+        <div className="text-[15.5px] font-semibold leading-6 tracking-[-0.01em]">
           {props.name}
         </div>
-        {props.featured ? (
-          <div className="shrink-0 rounded-full border border-[color:color-mix(in_srgb,var(--accent)_30%,var(--border))] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[color:var(--accent)]">
-            Featured
-          </div>
-        ) : null}
+        {props.featured ? <span className="badge shrink-0">Featured</span> : null}
       </div>
 
       <p className="mt-3 text-[13.5px] leading-6 text-[color:var(--muted)]">
@@ -31,33 +27,30 @@ function ProjectCard(props: {
 
       <div className="mt-4 flex flex-wrap gap-1.5">
         {props.tech.map((t) => (
-          <span
-            key={t}
-            className="rounded-full border border-[color:var(--border)] px-2.5 py-0.5 text-[11px] font-mono text-[color:var(--muted)]"
-          >
+          <span key={t} className="tag">
             {t}
           </span>
         ))}
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2 border-t border-[color:color-mix(in_srgb,var(--border)_75%,transparent)] pt-4">
+      <div className="mt-auto flex flex-wrap gap-2 border-t border-[color:var(--border)] pt-4">
         <a
           className="button"
           href={props.repoUrl}
           target="_blank"
           rel="noreferrer"
         >
-          <ArrowUpRight size={15} />
+          <ArrowUpRight size={14} />
           <span>Repo</span>
         </a>
         {props.demoUrl ? (
           <a
-            className="button buttonPrimary"
+            className="button"
             href={props.demoUrl}
             target="_blank"
             rel="noreferrer"
           >
-            <ArrowUpRight size={15} />
+            <ArrowUpRight size={14} />
             <span>Demo</span>
           </a>
         ) : null}
@@ -88,12 +81,12 @@ export function Projects({ siteContent }: { siteContent: SiteContent }) {
             target="_blank"
             rel="noreferrer"
           >
-            <ArrowUpRight size={15} />
+            <ArrowUpRight size={14} />
             <span>GitHub</span>
           </a>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
           {projects.map((p) => (
             <ProjectCard
               key={p.name}
@@ -107,7 +100,7 @@ export function Projects({ siteContent }: { siteContent: SiteContent }) {
           ))}
         </div>
 
-        <div className="mt-8 text-[12px] uppercase tracking-[0.16em] text-[color:var(--muted)]">
+        <div className="mt-8 border-t border-[color:var(--border)] pt-4 text-[12px] text-[color:var(--muted)]">
           {siteContent.projectsSection.ctaText}
         </div>
       </div>
