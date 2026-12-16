@@ -267,7 +267,7 @@ export function TimelineFeed({
 
   return (
     <div className="container pb-20">
-      <div className="pageHeader border-b-0 pb-6">
+      <div className="pageHeader border-b-0 pb-8">
         <div className="pageMeta">Daily Notes</div>
         <h1 className="pageTitle">{authorName}的时间流</h1>
         <p className="pageLead">
