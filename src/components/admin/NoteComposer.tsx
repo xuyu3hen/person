@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Bold,
   Code2,
+  Columns2,
   Eye,
   Heading2,
   ImagePlus,
@@ -16,6 +17,7 @@ import {
   Quote,
 } from "lucide-react";
 
+import { MarkdownContent } from "@/components/MarkdownContent";
 import {
   MAX_PHOTO_SIZE,
   MAX_PHOTOS,
@@ -80,81 +82,17 @@ function errorMessage(e: unknown) {
   return e instanceof Error ? e.message : "Unknown error";
 }
 
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
+type ViewMode = "write" | "split" | "preview";
 
-function inlineMarkdown(value: string) {
-  return value
-    .replace(/`([^`]+)`/g, '<code class="mdCode">$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-    .replace(
-      /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-      '<a class="mdLink" href="$2" target="_blank" rel="noreferrer">$1</a>'
-    );
-}
+const VIEW_OPTIONS: { key: ViewMode; label: string; icon: React.ReactNode }[] = [
+  { key: "write", label: "编辑", icon: <Pencil size={12} className="mr-1 inline" /> },
+  { key: "split", label: "分屏", icon: <Columns2 size={12} className="mr-1 inline" /> },
+  { key: "preview", label: "预览", icon: <Eye size={12} className="mr-1 inline" /> },
+];
 
-/** 轻量 Markdown 渲染：覆盖标题、列表、引用、代码块与行内样式 */
-function renderMarkdown(source: string) {
-  const lines = escapeHtml(source).split("\n");
-  const html: string[] = [];
-  let inCode = false;
-  let inList = false;
-
-  const closeList = () => {
-    if (inList) {
-      html.push("</ul>");
-      inList = false;
-    }
-  };
-
-  for (const raw of lines) {
-    const line = raw.trimEnd();
-    if (line.startsWith("```")) {
-      closeList();
-      html.push(inCode ? "</code></pre>" : '<pre class="mdPre"><code>');
-      inCode = !inCode;
-      continue;
-    }
-    if (inCode) {
-      html.push(`${line}\n`);
-      continue;
-    }
-    if (!line.trim()) {
-      closeList();
-      continue;
-    }
-    const heading = line.match(/^(#{1,3})\s+(.*)$/);
-    if (heading) {
-      closeList();
-      const level = heading[1].length + 1;
-      html.push(`<h${level} class="mdH">${inlineMarkdown(heading[2])}</h${level}>`);
-      continue;
-    }
-    if (/^>\s?/.test(line)) {
-      closeList();
-      html.push(`<blockquote class="mdQuote">${inlineMarkdown(line.replace(/^>\s?/, ""))}</blockquote>`);
-      continue;
-    }
-    if (/^[-*+]\s+/.test(line)) {
-      if (!inList) {
-        html.push('<ul class="mdList">');
-        inList = true;
-      }
-      html.push(`<li>${inlineMarkdown(line.replace(/^[-*+]\s+/, ""))}</li>`);
-      continue;
-    }
-    closeList();
-    html.push(`<p>${inlineMarkdown(line)}</p>`);
-  }
-  closeList();
-  if (inCode) html.push("</code></pre>");
-  return html.join("");
+function defaultViewMode(): ViewMode {
+  if (typeof window !== "undefined" && window.innerWidth >= 1024) return "split";
+  return "write";
 }
 
 type Draft = {
@@ -194,7 +132,8 @@ export function NoteComposer({
   const [weather, setWeather] = useState(editingDiary?.weather ?? "");
   const [photos, setPhotos] = useState<string[]>(editingDiary?.photos ?? []);
   const [tagSuggestions, setTagSuggestions] = useState<string[]>([]);
-  const [preview, setPreview] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>(defaultViewMode);
+  const [previewContent, setPreviewContent] = useState(content);
   const [status, setStatus] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -254,6 +193,12 @@ export function NoteComposer({
     }, 800);
     return () => clearTimeout(timer);
   }, [draftKey, title, content, tagsText]);
+
+  // 实时预览：输入停止 150ms 后刷新，避免每个按键都重排 Markdown
+  useEffect(() => {
+    const timer = setTimeout(() => setPreviewContent(content), 150);
+    return () => clearTimeout(timer);
+  }, [content]);
 
   const tags = useMemo(() => parseTags(tagsText), [tagsText]);
   const chars = content.replace(/\s/g, "").length;
@@ -431,7 +376,8 @@ export function NoteComposer({
     setWeather("");
     setPhotos([]);
     setStatus("");
-    setPreview(false);
+    setViewMode(defaultViewMode());
+    setPreviewContent("");
     discardDraft();
     onReset();
   }
@@ -467,25 +413,19 @@ export function NoteComposer({
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="seg" role="group" aria-label="编辑或预览">
-            <button
-              type="button"
-              aria-pressed={!preview}
-              className={`segItem ${!preview ? "segItemActive" : ""}`}
-              onClick={() => setPreview(false)}
-            >
-              <Pencil size={12} className="mr-1 inline" />
-              编辑
-            </button>
-            <button
-              type="button"
-              aria-pressed={preview}
-              className={`segItem ${preview ? "segItemActive" : ""}`}
-              onClick={() => setPreview(true)}
-            >
-              <Eye size={12} className="mr-1 inline" />
-              预览
-            </button>
+          <div className="seg" role="group" aria-label="编辑视图">
+            {VIEW_OPTIONS.map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                aria-pressed={viewMode === option.key}
+                className={`segItem ${viewMode === option.key ? "segItemActive" : ""}`}
+                onClick={() => setViewMode(option.key)}
+              >
+                {option.icon}
+                {option.label}
+              </button>
+            ))}
           </div>
           <button
             type="button"
@@ -540,7 +480,7 @@ export function NoteComposer({
             onClick={tool.run}
             title={tool.label}
             aria-label={tool.label}
-            disabled={isSaving || preview}
+            disabled={isSaving || viewMode === "preview"}
           >
             {tool.icon}
           </button>
@@ -548,21 +488,33 @@ export function NoteComposer({
         <span className="ml-auto text-[11px] text-[color:var(--faint)]">支持 Markdown</span>
       </div>
 
-      {preview ? (
-        <div
-          className="mdBody mt-4 min-h-[58vh] rounded-[6px] border border-[color:var(--border)] bg-[color:var(--panel)] p-5"
-          dangerouslySetInnerHTML={{ __html: renderMarkdown(content) || "<p>还没有内容</p>" }}
-        />
-      ) : (
-        <textarea
-          ref={bodyRef}
-          className="textarea mt-4 min-h-[58vh] resize-none text-[15px] leading-8"
-          value={content}
-          placeholder="开始写正文，支持 Markdown…"
-          onChange={(e) => setContent(e.target.value)}
-          disabled={isSaving}
-        />
-      )}
+      <div
+        className={`mt-4 grid gap-4 ${
+          viewMode === "split" ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1"
+        }`}
+      >
+        {viewMode !== "preview" ? (
+          <textarea
+            ref={bodyRef}
+            className={`textarea resize-none text-[15px] leading-8 ${
+              viewMode === "split" ? "min-h-[44vh] lg:min-h-[58vh]" : "min-h-[58vh]"
+            }`}
+            value={content}
+            placeholder="开始写正文，支持 Markdown…"
+            onChange={(e) => setContent(e.target.value)}
+            disabled={isSaving}
+          />
+        ) : null}
+        {viewMode !== "write" ? (
+          <div
+            className={`overflow-y-auto rounded-[6px] border border-[color:var(--border)] bg-[color:var(--panel)] p-5 ${
+              viewMode === "split" ? "min-h-[44vh] lg:min-h-[58vh]" : "min-h-[58vh]"
+            }`}
+          >
+            <MarkdownContent content={previewContent} />
+          </div>
+        ) : null}
+      </div>
 
       <div className="mt-5 grid grid-cols-1 gap-3">
         <label className="flex flex-col gap-1.5">
