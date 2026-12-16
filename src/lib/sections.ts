@@ -1,7 +1,6 @@
 export const SECTION_IDS = [
   "home",
   "projects",
-  "contact",
 ] as const;
 
 export type SectionId = (typeof SECTION_IDS)[number];

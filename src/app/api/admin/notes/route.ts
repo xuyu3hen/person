@@ -28,9 +28,10 @@ function sanitizeNote(input: unknown) {
         .filter(Boolean)
         .slice(0, 20)
     : [];
-  const createdAt = typeof obj.createdAt === "string" && !isNaN(Date.parse(obj.createdAt))
-    ? new Date(obj.createdAt).toISOString()
-    : null;
+  const entryDate =
+    typeof obj.entryDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(obj.entryDate)
+      ? obj.entryDate
+      : null;
 
   if (!title) throw Object.assign(new Error("title is required"), { status: 400 });
   if (title.length > 200)
@@ -38,7 +39,7 @@ function sanitizeNote(input: unknown) {
   if (content.length > 200_000)
     throw Object.assign(new Error("content is too long"), { status: 400 });
 
-  return { title, content, visibility, tags, createdAt };
+  return { title, content, visibility, tags, entryDate };
 }
 
 function getErrorStatus(e: unknown) {
@@ -59,7 +60,7 @@ export async function GET(req: NextRequest) {
     await ensureSchema();
     const sql = getSql();
     const result = await sql`
-      SELECT id, title, content, visibility, tags, created_at, updated_at
+      SELECT id, title, content, visibility, tags, to_char(entry_date, 'YYYY-MM-DD') AS entry_date, created_at, updated_at
       FROM journal_notes
       ORDER BY created_at DESC;
     `;
@@ -72,6 +73,7 @@ export async function GET(req: NextRequest) {
         content: String(row.content),
         visibility: row.visibility === "public" ? "public" : "private",
         tags: Array.isArray(row.tags) ? (row.tags as string[]) : [],
+        entryDate: row.entry_date ? String(row.entry_date).slice(0, 10) : null,
         createdAt: new Date(String(row.created_at)).toISOString(),
         updatedAt: new Date(String(row.updated_at)).toISOString(),
       };
@@ -91,21 +93,21 @@ export async function POST(req: NextRequest) {
     await ensureSchema();
     const sql = getSql();
     const now = new Date().toISOString();
-    const created_at = cleaned.createdAt || now;
     const id = randomUUID();
 
     const result = await sql`
-      INSERT INTO journal_notes (id, title, content, visibility, tags, created_at, updated_at)
+      INSERT INTO journal_notes (id, title, content, visibility, tags, entry_date, created_at, updated_at)
       VALUES (
         ${id},
         ${cleaned.title},
         ${cleaned.content},
         ${cleaned.visibility},
         ${JSON.stringify(cleaned.tags)}::jsonb,
-        ${created_at}::timestamptz,
+        ${cleaned.entryDate}::date,
+        ${now}::timestamptz,
         ${now}::timestamptz
       )
-      RETURNING id, title, content, visibility, tags, created_at, updated_at;
+      RETURNING id, title, content, visibility, tags, to_char(entry_date, 'YYYY-MM-DD') AS entry_date, created_at, updated_at;
     `;
 
     const r = result.rows[0] as Record<string, unknown>;
@@ -116,7 +118,8 @@ export async function POST(req: NextRequest) {
         content: String(r.content),
         visibility: r.visibility === "public" ? "public" : "private",
         tags: Array.isArray(r.tags) ? (r.tags as string[]) : [],
-        createdAt: new Date(String(r.created_at)).toISOString(),
+        entryDate: r.entry_date ? String(r.entry_date).slice(0, 10) : null,
+      createdAt: new Date(String(r.created_at)).toISOString(),
         updatedAt: new Date(String(r.updated_at)).toISOString(),
       },
       { status: 201 }

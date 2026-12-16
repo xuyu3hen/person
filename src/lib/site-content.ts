@@ -44,10 +44,6 @@ export type ExperienceSectionContent = {
   talksTitle: string;
 };
 
-export type ContactSectionContent = {
-  description: string;
-};
-
 export type FooterContent = {
   description: string;
   sourceUrl: string;
@@ -76,7 +72,6 @@ export type SiteContent = {
   experience: TimelineItem[];
   awards: AwardOrTalk[];
   talks: AwardOrTalk[];
-  contactSection: ContactSectionContent;
   footer: FooterContent;
 };
 
@@ -144,9 +139,6 @@ export const defaultSiteContent: SiteContent = {
   experience: [...site.experience],
   awards: [...site.awards],
   talks: [...site.talks],
-  contactSection: {
-    description: "像产品 landing page 的结尾一样，给出最直接的联系入口和可信的身份链接。",
-  },
   footer: {
     description: "Build quietly. Think deeply. Iterate daily.",
     sourceUrl: "https://github.com/xuyu3hen/person",
@@ -279,7 +271,6 @@ export function normalizeSiteContent(value: unknown): SiteContent {
   const about = isRecord(row.about) ? row.about : {};
   const projectsSection = isRecord(row.projectsSection) ? row.projectsSection : {};
   const experienceSection = isRecord(row.experienceSection) ? row.experienceSection : {};
-  const contactSection = isRecord(row.contactSection) ? row.contactSection : {};
   const footer = isRecord(row.footer) ? row.footer : {};
 
   return {
@@ -338,12 +329,6 @@ export function normalizeSiteContent(value: unknown): SiteContent {
     experience: normalizeTimelineItems(row.experience),
     awards: normalizeAwardsOrTalks(row.awards, defaultSiteContent.awards),
     talks: normalizeAwardsOrTalks(row.talks, defaultSiteContent.talks),
-    contactSection: {
-      description: stringOrFallback(
-        contactSection.description,
-        defaultSiteContent.contactSection.description
-      ),
-    },
     footer: {
       description: stringOrFallback(footer.description, defaultSiteContent.footer.description),
       sourceUrl: stringOrFallback(footer.sourceUrl, defaultSiteContent.footer.sourceUrl),
