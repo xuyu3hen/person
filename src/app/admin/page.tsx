@@ -15,8 +15,7 @@ import {
   subMonths,
 } from "date-fns";
 import { DailyChart } from "@/components/DailyChart";
-import { BodyShapeTab } from "@/components/admin/BodyShapeTab";
-import { DiaryComposer } from "@/components/admin/DiaryComposer";
+import { NoteComposer, type ComposeKind } from "@/components/admin/NoteComposer";
 import { PhotosTab } from "@/components/admin/PhotosTab";
 import { SiteContentTab } from "@/components/admin/SiteContentTab";
 import type { DiaryEntry } from "@/lib/diary";
@@ -25,15 +24,14 @@ import {
   ArrowLeft,
   Bot,
   Clock,
-  Dumbbell,
   FileStack,
   FileText,
   HeartPulse,
   Images,
   LayoutDashboard,
   Layers3,
-  LockKeyhole,
   NotebookPen,
+  PenLine,
   RefreshCw,
 } from "lucide-react";
 
@@ -126,17 +124,12 @@ function todayYmd() {
   return `${y}-${m}-${day}`;
 }
 
-function formatPrivateHabitLabel(value: boolean) {
-  return value ? "已记录" : "未记录";
-}
-
 type AdminTab =
   | "timeline"
   | "site"
-  | "notes"
+  | "notes-write"
+  | "notes-history"
   | "daily"
-  | "private"
-  | "bodyshape"
   | "photos"
   | "documents"
   | "chat";
@@ -170,19 +163,12 @@ export default function AdminPage() {
     [viewingId, notes]
   );
 
-  const [noteTitle, setNoteTitle] = useState("");
-  const [noteVisibility, setNoteVisibility] = useState<NoteVisibility>(
-    "private"
-  );
-  const [noteTags, setNoteTags] = useState("");
-  const [noteContent, setNoteContent] = useState("");
   const [noteSearch, setNoteSearch] = useState("");
-  const [noteCreatedAt, setNoteCreatedAt] = useState("");
   const [noteView, setNoteView] = useState<"list" | "calendar">("list");
   const [calendarMonth, setCalendarMonth] = useState(() => new Date());
   const [captureKind, setCaptureKind] = useState<"all" | "note" | "diary">("all");
+  const [composeKind, setComposeKind] = useState<ComposeKind>("note");
   const [diaryEditingId, setDiaryEditingId] = useState("");
-  const [diaryComposing, setDiaryComposing] = useState(false);
   const deepLinkRef = useRef(false);
   const editingDiary = useMemo(
     () => diaryEntries.find((d) => d.id === diaryEditingId) ?? null,
@@ -191,7 +177,6 @@ export default function AdminPage() {
 
   const [dailyDate, setDailyDate] = useState(todayYmd());
   const [dailyWeight, setDailyWeight] = useState("");
-  const [dailyMasturbated, setDailyMasturbated] = useState(false);
 
   const [docTitle, setDocTitle] = useState("");
   const [docType, setDocType] = useState("certificate");
@@ -231,33 +216,10 @@ export default function AdminPage() {
   useEffect(() => {
     if (daily) {
       setDailyWeight(daily.weight ? String(daily.weight) : "");
-      setDailyMasturbated(daily.masturbated);
     } else {
       setDailyWeight("");
-      setDailyMasturbated(false);
     }
   }, [daily]);
-
-  useEffect(() => {
-    if (!editingNote) return;
-    setNoteTitle(editingNote.title);
-    setNoteVisibility(editingNote.visibility);
-    setNoteTags(editingNote.tags.join(", "));
-    setNoteContent(editingNote.content);
-    
-    // Convert UTC created_at to local datetime-local format
-    const d = new Date(editingNote.createdAt);
-    if (!isNaN(d.getTime())) {
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      const hh = String(d.getHours()).padStart(2, "0");
-      const min = String(d.getMinutes()).padStart(2, "0");
-      setNoteCreatedAt(`${yyyy}-${mm}-${dd}T${hh}:${min}`);
-    } else {
-      setNoteCreatedAt("");
-    }
-  }, [editingNote]);
 
   useEffect(() => {
     if (!viewingId) return;
@@ -268,35 +230,45 @@ export default function AdminPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [viewingId]);
 
-  function applyDeepLink(entries: DiaryEntry[]) {
-    if (deepLinkRef.current) return;
-    deepLinkRef.current = true;
+  // 路由参数决定落地模块，挂载后立即生效，不依赖数据加载
+  useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get("tab");
-    if (
+    if (tabParam === "notes") {
+      setTab("notes-history");
+    } else if (tabParam === "private" || tabParam === "bodyshape") {
+      // 这两个模块已下线，旧链接统一落到每日记录，避免死链
+      setTab("daily");
+    } else if (
       tabParam === "timeline" ||
       tabParam === "site" ||
-      tabParam === "notes" ||
+      tabParam === "notes-write" ||
+      tabParam === "notes-history" ||
       tabParam === "daily" ||
-      tabParam === "private" ||
-      tabParam === "bodyshape" ||
       tabParam === "photos" ||
       tabParam === "documents" ||
       tabParam === "chat"
     ) {
       setTab(tabParam);
     }
+    if (params.get("type") === "diary" || params.get("id")) {
+      setTab("notes-write");
+      setComposeKind("diary");
+    }
+  }, []);
+
+  function applyDeepLink(entries: DiaryEntry[]) {
+    if (deepLinkRef.current) return;
+    deepLinkRef.current = true;
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
     const type = params.get("type");
     const id = params.get("id");
     if (type !== "diary" && !id) return;
-    setCaptureKind("diary");
     if (id && entries.some((entry) => entry.id === id)) {
-      setDiaryComposing(false);
       setDiaryEditingId(id);
-      return;
     }
-    if (!id) setDiaryComposing(true);
   }
 
   async function refreshAll() {
@@ -402,7 +374,7 @@ export default function AdminPage() {
         title: n.title,
         meta: n.tags.length ? n.tags.join(" · ") : n.visibility,
         timestamp: n.createdAt,
-        tab: "notes" as const,
+        tab: "notes-history" as const,
         noteId: n.id,
       })),
       ...diaryEntries.map((entry) => ({
@@ -411,7 +383,7 @@ export default function AdminPage() {
         title: entry.title,
         meta: captureDate(entry.date, entry.createdAt),
         timestamp: entry.createdAt,
-        tab: "notes" as const,
+        tab: "notes-write" as const,
         diaryId: entry.id,
       })),
       ...dailyHistory.map((item) => ({
@@ -443,16 +415,13 @@ export default function AdminPage() {
   function openTimelineItem(item: (typeof timelineEntries)[number]) {
     setTab(item.tab);
     if (item.noteId) {
-      setCaptureKind("all");
-      setDiaryComposing(false);
       setDiaryEditingId("");
       setEditingId("");
       setViewingId(item.noteId);
       return;
     }
     if (item.diaryId) {
-      setCaptureKind("diary");
-      setDiaryComposing(false);
+      setComposeKind("diary");
       setViewingId("");
       setEditingId("");
       setDiaryEditingId(item.diaryId);
@@ -498,74 +467,34 @@ export default function AdminPage() {
     }
   }
 
-  async function saveNote() {
-    if (isSavingNote) return;
-    setIsSavingNote(true);
-    setStatus("保存中…");
-    try {
-      const payload = {
-        title: noteTitle,
-        content: noteContent,
-        visibility: noteVisibility,
-        tags: noteTags
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        createdAt: noteCreatedAt ? new Date(noteCreatedAt).toISOString() : undefined,
-      };
-      if (editingId) {
-        await api(`/api/admin/notes/${encodeURIComponent(editingId)}/`,
-          {
-            method: "PUT",
-            body: JSON.stringify(payload),
-          }
-        );
-      } else {
-        await api("/api/admin/notes/", {
-          method: "POST",
-          body: JSON.stringify(payload),
-        });
-      }
-      setEditingId("");
-      setNoteTitle("");
-      setNoteVisibility("private");
-      setNoteTags("");
-      setNoteContent("");
-      setNoteCreatedAt("");
-      await refreshAll();
-      setStatus("已保存");
-    } catch (e: unknown) {
-      setStatus(`保存失败：${errorMessage(e)}`);
-    } finally {
-      setIsSavingNote(false);
-    }
-  }
-
   function openCaptureItem(item: CaptureItem) {
     if (item.kind === "note") {
       setDiaryEditingId("");
-      setDiaryComposing(false);
       setEditingId("");
+      setTab("notes-history");
       setViewingId(item.id);
       return;
     }
     setViewingId("");
     setEditingId("");
-    setDiaryComposing(false);
+    setComposeKind("diary");
+    setTab("notes-write");
     setDiaryEditingId(item.id);
   }
 
   function editCaptureItem(item: CaptureItem) {
     if (item.kind === "note") {
       setDiaryEditingId("");
-      setDiaryComposing(false);
       setViewingId("");
+      setComposeKind("note");
       setEditingId(item.id);
+      setTab("notes-write");
       return;
     }
     setViewingId("");
     setEditingId("");
-    setDiaryComposing(false);
+    setComposeKind("diary");
+    setTab("notes-write");
     setDiaryEditingId(item.id);
   }
 
@@ -595,14 +524,7 @@ export default function AdminPage() {
       await api(`/api/admin/notes/${encodeURIComponent(id)}/`, {
         method: "DELETE",
       });
-      if (editingId === id) {
-        setEditingId("");
-        setNoteTitle("");
-        setNoteVisibility("private");
-        setNoteTags("");
-        setNoteContent("");
-        setNoteCreatedAt("");
-      }
+      if (editingId === id) setEditingId("");
       if (viewingId === id) {
         setViewingId("");
       }
@@ -614,7 +536,6 @@ export default function AdminPage() {
   }
 
   const [isSavingDaily, setIsSavingDaily] = useState(false);
-  const [isSavingNote, setIsSavingNote] = useState(false);
 
   const [dailyViewMode, setDailyViewMode] = useState<"list" | "calendar">("list");
 
@@ -647,7 +568,7 @@ export default function AdminPage() {
         body: JSON.stringify({
           date: dailyDate,
           weight: dailyWeight ? Number(dailyWeight) : null,
-          masturbated: dailyMasturbated,
+          masturbated: daily?.masturbated ?? false,
         }),
       });
       await refreshAll();
@@ -817,15 +738,14 @@ export default function AdminPage() {
     },
     {
       title: "Capture",
-      items: [{ id: "notes", label: "笔记", icon: NotebookPen }],
+      items: [
+        { id: "notes-write", label: "写笔记", icon: PenLine },
+        { id: "notes-history", label: "历史笔记", icon: NotebookPen },
+      ],
     },
     {
       title: "Signals",
-      items: [
-        { id: "daily", label: "每日记录", icon: HeartPulse },
-        { id: "private", label: "私密记录", icon: LockKeyhole },
-        { id: "bodyshape", label: "体型记录", icon: Dumbbell },
-      ],
+      items: [{ id: "daily", label: "每日记录", icon: HeartPulse }],
     },
     {
       title: "Assets",
@@ -976,143 +896,156 @@ export default function AdminPage() {
             </div>
           )}
 
-        {tab === "notes" && (
+        {tab === "notes-history" && (
           <div
             className={`grid grid-cols-1 gap-4 ${
               noteView === "calendar"
-                ? "lg:grid-cols-[1.25fr_1fr]"
-                : "lg:grid-cols-[1fr_1.5fr]"
+                ? "lg:grid-cols-[1.75fr_1fr]"
+                : "lg:grid-cols-[1.15fr_1.35fr]"
             }`}
           >
             <div className="card flex flex-col gap-4 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-[13px] font-semibold tracking-tight">内容列表</div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="seg" role="group" aria-label="内容类型筛选">
-                    {([
-                      { key: "all", label: "全部" },
-                      { key: "note", label: "笔记" },
-                      { key: "diary", label: "日记" },
-                    ] as const).map((option) => (
-                      <button
-                        key={option.key}
-                        type="button"
-                        aria-pressed={captureKind === option.key}
-                        className={`segItem ${captureKind === option.key ? "segItemActive" : ""}`}
-                        onClick={() => setCaptureKind(option.key)}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="seg" role="group" aria-label="视图切换">
+                <div className="text-[13px] font-semibold tracking-tight">历史笔记</div>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => {
+                    setEditingId("");
+                    setDiaryEditingId("");
+                    setViewingId("");
+                    setTab("notes-write");
+                  }}
+                >
+                  写笔记
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="seg" role="group" aria-label="内容类型筛选">
+                  {([
+                    { key: "all", label: "全部" },
+                    { key: "note", label: "笔记" },
+                    { key: "diary", label: "日记" },
+                  ] as const).map((option) => (
                     <button
+                      key={option.key}
                       type="button"
-                      aria-pressed={noteView === "list"}
-                      className={`segItem ${noteView === "list" ? "segItemActive" : ""}`}
-                      onClick={() => setNoteView("list")}
+                      aria-pressed={captureKind === option.key}
+                      className={`segItem ${captureKind === option.key ? "segItemActive" : ""}`}
+                      onClick={() => setCaptureKind(option.key)}
                     >
-                      列表
+                      {option.label}
                     </button>
-                    <button
-                      type="button"
-                      aria-pressed={noteView === "calendar"}
-                      className={`segItem ${noteView === "calendar" ? "segItemActive" : ""}`}
-                      onClick={() => setNoteView("calendar")}
-                    >
-                      日历
-                    </button>
-                  </div>
+                  ))}
+                </div>
+                <div className="seg" role="group" aria-label="视图切换">
+                  <button
+                    type="button"
+                    aria-pressed={noteView === "list"}
+                    className={`segItem ${noteView === "list" ? "segItemActive" : ""}`}
+                    onClick={() => setNoteView("list")}
+                  >
+                    列表
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={noteView === "calendar"}
+                    className={`segItem ${noteView === "calendar" ? "segItemActive" : ""}`}
+                    onClick={() => setNoteView("calendar")}
+                  >
+                    日历
+                  </button>
                 </div>
               </div>
-              
+
+              <input
+                className="input"
+                placeholder="搜索笔记与日记 (标题/内容/标签)..."
+                value={noteSearch}
+                onChange={(e) => setNoteSearch(e.target.value)}
+              />
+
               {noteView === "list" ? (
-                <>
-                  <input
-                    className="input"
-                    placeholder="搜索笔记与日记 (标题/内容/标签)..."
-                    value={noteSearch}
-                    onChange={(e) => setNoteSearch(e.target.value)}
-                  />
-                  <div className="no-scrollbar flex max-h-[70vh] flex-col gap-2 overflow-y-auto pr-1">
-                    {captureItems.length ? (
-                      captureItems.map((item) => {
-                        const active =
-                          item.kind === "note"
-                            ? viewingId === item.id || editingId === item.id
-                            : diaryEditingId === item.id || (diaryComposing && !diaryEditingId);
-                        return (
-                          <div
-                            key={`${item.kind}-${item.id}`}
-                            className={`cursor-pointer rounded-[6px] border bg-[color:var(--panel)] p-4 transition-colors hover:border-[color:var(--border-strong)] ${active ? "border-[color:var(--accent)]" : "border-[color:var(--border)]"}`}
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => openCaptureItem(item)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                openCaptureItem(item);
-                              }
-                            }}
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-2">
-                                  <span className="badge shrink-0">
-                                    {item.kind === "note" ? "笔记" : "日记"}
-                                  </span>
-                                  <span className="truncate text-[13px] font-medium tracking-tight">
-                                    {item.title}
-                                  </span>
-                                </div>
-                                <div className="mt-1 font-mono text-[10.5px] text-[color:var(--muted)]">
-                                  {item.meta} · {new Date(item.timestamp).toLocaleString()}
-                                </div>
-                                {item.tags.length ? (
-                                  <div className="mt-2 flex flex-wrap gap-1.5">
-                                    {item.tags.map((t) => (
-                                      <span key={t} className="tag">
-                                        {t}
-                                      </span>
-                                    ))}
-                                  </div>
-                                ) : null}
+                <div className="no-scrollbar flex max-h-[70vh] flex-col gap-2 overflow-y-auto pr-1">
+                  {captureItems.length ? (
+                    captureItems.map((item) => {
+                      const active =
+                        item.kind === "note"
+                          ? viewingId === item.id || editingId === item.id
+                          : diaryEditingId === item.id;
+                      return (
+                        <div
+                          key={`${item.kind}-${item.id}`}
+                          className={`cursor-pointer rounded-[6px] border bg-[color:var(--panel)] p-4 transition-colors hover:border-[color:var(--border-strong)] ${active ? "border-[color:var(--accent)]" : "border-[color:var(--border)]"}`}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => openCaptureItem(item)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              openCaptureItem(item);
+                            }
+                          }}
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="badge shrink-0">
+                                  {item.kind === "note" ? "笔记" : "日记"}
+                                </span>
+                                <span className="truncate text-[13px] font-medium tracking-tight">
+                                  {item.title}
+                                </span>
                               </div>
-                              <div className="flex flex-col gap-1.5 whitespace-nowrap">
-                                <button
-                                  type="button"
-                                  className="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    editCaptureItem(item);
-                                  }}
-                                >
-                                  编辑
-                                </button>
-                                <button
-                                  type="button"
-                                  className="button buttonDanger"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    void deleteCaptureItem(item);
-                                  }}
-                                >
-                                  删除
-                                </button>
+                              <div className="mt-1 font-mono text-[10.5px] text-[color:var(--muted)]">
+                                {item.meta} · {new Date(item.timestamp).toLocaleString()}
                               </div>
+                              {item.tags.length ? (
+                                <div className="mt-2 flex flex-wrap gap-1.5">
+                                  {item.tags.map((t) => (
+                                    <span key={t} className="tag">
+                                      {t}
+                                    </span>
+                                  ))}
+                                </div>
+                              ) : null}
+                            </div>
+                            <div className="flex flex-col gap-1.5 whitespace-nowrap">
+                              <button
+                                type="button"
+                                className="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  editCaptureItem(item);
+                                }}
+                              >
+                                编辑
+                              </button>
+                              <button
+                                type="button"
+                                className="button buttonDanger"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void deleteCaptureItem(item);
+                                }}
+                              >
+                                删除
+                              </button>
                             </div>
                           </div>
-                        );
-                      })
-                    ) : (
-                      <div className="empty">暂无内容</div>
-                    )}
-                  </div>
-                </>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="empty">暂无内容</div>
+                  )}
+                </div>
               ) : (
-                <div className="mt-2 flex h-[75vh] min-h-[700px] flex-1 flex-col overflow-hidden">
-                  <div className="mb-5 flex items-center justify-between">
+                <div className="flex flex-col">
+                  <div className="mb-4 flex items-center justify-between">
                     <button
+                      type="button"
                       className="button"
                       onClick={() => setCalendarMonth((m) => subMonths(m, 1))}
                     >
@@ -1122,50 +1055,45 @@ export default function AdminPage() {
                       {format(calendarMonth, "yyyy年 MM月")}
                     </div>
                     <button
+                      type="button"
                       className="button"
                       onClick={() => setCalendarMonth((m) => addMonths(m, 1))}
                     >
                       下一月 &gt;
                     </button>
                   </div>
-      
+
                   <div className="mb-2 grid grid-cols-7 gap-2 text-center font-mono text-[10.5px] uppercase tracking-[0.1em] text-[color:var(--faint)]">
                     {["周日", "周一", "周二", "周三", "周四", "周五", "周六"].map((d) => (
                       <div key={d} className="py-2">{d}</div>
                     ))}
                   </div>
-      
-                  <div className="no-scrollbar grid flex-1 auto-rows-fr grid-cols-7 gap-2 overflow-y-auto pb-4">
+
+                  <div className="no-scrollbar grid auto-rows-min grid-cols-7 gap-2">
                     {calendarDays.map((day) => {
                       const dStr = format(day, "yyyy-MM-dd");
                       const dayItems = captureByDate[dStr] || [];
                       const isCurMonth = isSameMonth(day, calendarMonth);
                       const isTodayDay = isToday(day);
-      
+
                       return (
                         <div
                           key={dStr}
-                          className={`flex min-h-[112px] cursor-pointer flex-col overflow-hidden rounded-[6px] border p-2.5 transition-colors ${
+                          className={`flex min-h-[96px] cursor-pointer flex-col overflow-hidden rounded-[6px] border p-2 transition-colors ${
                             isCurMonth
                               ? "border-[color:var(--border)] bg-[color:var(--panel)] hover:border-[color:var(--border-strong)]"
                               : "border-transparent opacity-40"
                           } ${isTodayDay ? "border-[color:var(--accent)]" : ""}`}
                           onClick={() => {
-                            const now = new Date();
-                            day.setHours(now.getHours(), now.getMinutes());
-                            setNoteCreatedAt(format(day, "yyyy-MM-dd'T'HH:mm"));
                             setEditingId("");
-                            setNoteTitle("");
-                            setNoteContent("");
-                            setNoteTags("");
-                            setNoteVisibility("private");
-                            setViewingId("");
                             setDiaryEditingId("");
-                            setDiaryComposing(false);
+                            setViewingId("");
+                            setComposeKind("note");
+                            setTab("notes-write");
                           }}
                         >
                           <div
-                            className={`mb-2 text-right font-mono text-[11px] ${
+                            className={`mb-1.5 text-right font-mono text-[11px] ${
                               isTodayDay ? "text-[color:var(--accent)]" : "text-[color:var(--muted)]"
                             }`}
                           >
@@ -1197,190 +1125,122 @@ export default function AdminPage() {
               )}
             </div>
 
-            {diaryComposing || diaryEditingId ? (
-              <DiaryComposer
-                key={diaryEditingId || "new-diary"}
-                entry={editingDiary}
-                onSaved={(saved) => {
-                  setDiaryComposing(false);
-                  setDiaryEditingId(saved.id);
-                  void refreshAll();
-                }}
-                onDeleted={() => {
-                  setDiaryEditingId("");
-                  setDiaryComposing(false);
-                  void refreshAll();
-                }}
-                onCancel={() => {
-                  setDiaryEditingId("");
-                  setDiaryComposing(false);
-                }}
-              />
-            ) : viewingNote ? (
+            {viewingNote ? (
               <div className="card p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-[13px] font-semibold tracking-tight">
-                    查看笔记
-                  </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[13px] font-semibold tracking-tight">查看笔记</div>
                   <div className="flex items-center gap-2">
                     <button
+                      type="button"
                       className="button"
                       onClick={() => {
-                        setEditingId(viewingNote.id);
                         setViewingId("");
+                        setDiaryEditingId("");
+                        setComposeKind("note");
+                        setEditingId(viewingNote.id);
+                        setTab("notes-write");
                       }}
                     >
                       编辑
                     </button>
                     <button
+                      type="button"
                       className="button"
                       onClick={() => {
-                        setEditingId("");
-                        setNoteTitle("");
-                        setNoteVisibility("public");
-                        setNoteTags("");
-                        setNoteContent("");
                         setViewingId("");
-                        setNoteCreatedAt("");
+                        setDiaryEditingId("");
+                        setComposeKind("article");
+                        setEditingId("");
+                        setTab("notes-write");
                       }}
-                      disabled={isSavingNote}
                     >
-                      新增文章
+                      写文章
                     </button>
-                    <button className="button" onClick={() => setViewingId("")} disabled={isSavingNote}>
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={() => setViewingId("")}
+                    >
                       关闭
                     </button>
                   </div>
                 </div>
-                <div className="sr-only">{viewingNote.title}</div>
-                <div className="mt-4 max-h-[70vh] overflow-y-auto rounded-[6px] border border-[color:var(--border)] bg-[color:var(--panel)] p-4">
+                <div className="mt-1 mono">
+                  {new Date(viewingNote.createdAt).toLocaleString()}
+                </div>
+                <div className="mt-4 max-h-[68vh] overflow-y-auto rounded-[6px] border border-[color:var(--border)] bg-[color:var(--panel)] p-4">
                   <pre className="whitespace-pre-wrap break-words font-sans text-[14px] leading-[1.8]">
                     {viewingNote.content}
                   </pre>
                 </div>
               </div>
             ) : (
-              <div className="card p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <div className="text-[13px] font-semibold tracking-tight">
-                      {editingId ? "编辑笔记" : noteVisibility === "public" ? "新建文章" : "新建笔记"}
-                    </div>
-                    {!editingId ? (
-                      <button
-                        type="button"
-                        className="button"
-                        onClick={() => {
-                          setEditingId("");
-                          setViewingId("");
-                          setDiaryEditingId("");
-                          setDiaryComposing(true);
-                        }}
-                      >
-                        写日记
-                      </button>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      className="button buttonPrimary"
-                      onClick={saveNote}
-                      disabled={isSavingNote}
-                    >
-                      {isSavingNote ? "保存中..." : "保存"}
-                    </button>
-                    {editingId && (
-                      <button
-                        className="button"
-                        onClick={() => {
-                          setEditingId("");
-                          setNoteTitle("");
-                          setNoteVisibility("private");
-                          setNoteTags("");
-                          setNoteContent("");
-                          setNoteCreatedAt("");
-                        }}
-                        disabled={isSavingNote}
-                      >
-                        取消编辑
-                      </button>
-                    )}
-                  </div>
+              <div className="card flex flex-col items-start justify-center gap-3 p-7">
+                <div className="text-[13px] font-semibold tracking-tight">选择一条记录查看</div>
+                <div className="text-[12px] leading-6 text-[color:var(--muted)]">
+                  点击左侧任意笔记或日记可查看内容；需要修改时用「编辑」直接进入写笔记页。
                 </div>
-                {editingNote ? (
-                  <div className="mono mt-2">
-                    创建于 {new Date(editingNote.createdAt).toLocaleString()} · 更新于{" "}
-                    {new Date(editingNote.updatedAt).toLocaleString()}
-                  </div>
-                ) : (
-                  <div className="mt-2 text-[11.5px] text-[color:var(--muted)]">
-                    选择私有或可展示（public）。
-                  </div>
-                )}
-
-                <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto_auto]">
-                  <input
-                    className="input"
-                    value={noteTitle}
-                    onChange={(e) => setNoteTitle(e.target.value)}
-                    placeholder="标题"
-                    disabled={isSavingNote}
-                  />
-                  <input
-                    type="datetime-local"
-                    className="input min-w-[200px]"
-                    value={noteCreatedAt}
-                    onChange={(e) => setNoteCreatedAt(e.target.value)}
-                    disabled={isSavingNote}
-                  />
-                  <select
-                    className="select"
-                    value={noteVisibility}
-                    onChange={(e) =>
-                      setNoteVisibility(e.target.value as NoteVisibility)
-                    }
-                    disabled={isSavingNote}
-                  >
-                    <option value="private">私有</option>
-                    <option value="public">可展示</option>
-                </select>
-                <input
-                  className="input md:col-span-3"
-                  value={noteTags}
-                  onChange={(e) => setNoteTags(e.target.value)}
-                  placeholder="标签（逗号分隔）"
-                  disabled={isSavingNote}
-                />
-                </div>
-
-                <div className="mt-3 flex flex-col gap-3">
-                  <textarea
-                    className="textarea min-h-[400px]"
-                    value={noteContent}
-                    onChange={(e) => setNoteContent(e.target.value)}
-                    placeholder="内容（支持 Markdown 文本）…"
-                  />
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    className="button"
-                    onClick={() => {
-                      setEditingId("");
-                      setNoteTitle("");
-                      setNoteVisibility("private");
-                      setNoteTags("");
-                      setNoteContent("");
-                      setNoteCreatedAt("");
-                    }}
-                    disabled={isSavingNote}
-                  >
-                    清空
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="button buttonPrimary"
+                  onClick={() => {
+                    setViewingId("");
+                    setEditingId("");
+                    setDiaryEditingId("");
+                    setComposeKind("note");
+                    setTab("notes-write");
+                  }}
+                >
+                  去写笔记
+                </button>
               </div>
             )}
+          </div>
+        )}
+
+        {tab === "notes-write" && (
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <div className="text-[13px] font-semibold tracking-tight">写笔记</div>
+                <span className="text-[11.5px] text-[color:var(--muted)]">
+                  {editingId || diaryEditingId ? "正在编辑已有内容" : "新建内容"}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  setEditingId("");
+                  setDiaryEditingId("");
+                  setTab("notes-history");
+                }}
+              >
+                历史笔记
+              </button>
+            </div>
+
+            <NoteComposer
+              key={editingId || diaryEditingId || "new"}
+              kind={composeKind}
+              onKindChange={setComposeKind}
+              note={editingNote}
+              diary={editingDiary}
+              onSaved={({ kind, id }) => {
+                if (kind === "diary") {
+                  setEditingId("");
+                  setDiaryEditingId(id);
+                } else {
+                  setDiaryEditingId("");
+                  setEditingId(id);
+                }
+                void refreshAll();
+              }}
+              onReset={() => {
+                setEditingId("");
+                setDiaryEditingId("");
+              }}
+            />
           </div>
         )}
 
@@ -1501,82 +1361,6 @@ export default function AdminPage() {
           </div>
         )}
 
-        {tab === "private" && (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[0.95fr_1.05fr]">
-            <div className="card flex flex-col gap-5 p-6">
-              <div className="text-[13px] font-semibold tracking-tight">私密记录</div>
-              <div className="text-[12.5px] leading-6 text-[color:var(--muted)]">
-                这部分已从主界面拆出，用于记录更私密的个人状态，避免在“每日记录”里直接出现敏感提问。
-              </div>
-              <div className="field">
-                <label className="label">日期</label>
-                <input
-                  type="date"
-                  max={todayYmd()}
-                  className="input"
-                  value={dailyDate}
-                  onChange={(e) => {
-                    if (e.target.value > todayYmd()) {
-                      alert("不能录入未来日期的记录！");
-                      return;
-                    }
-                    setDailyDate(e.target.value);
-                  }}
-                />
-              </div>
-              <label className="flex cursor-pointer items-center gap-3 rounded-[6px] border border-[color:var(--border)] px-4 py-3">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 accent-[color:var(--accent)]"
-                  checked={dailyMasturbated}
-                  onChange={(e) => setDailyMasturbated(e.target.checked)}
-                />
-                <span className="text-[13px]">记录今日私密状态</span>
-              </label>
-              <div className="hint">
-                当前状态：{formatPrivateHabitLabel(dailyMasturbated)}
-              </div>
-              <button
-                className="button buttonPrimary"
-                onClick={saveDaily}
-                disabled={isSavingDaily}
-              >
-                {isSavingDaily ? "保存中..." : "保存私密记录"}
-              </button>
-            </div>
-
-            <div className="card flex flex-col gap-4 p-6">
-              <div className="flex items-center justify-between">
-                <div className="text-[13px] font-semibold tracking-tight">最近私密状态</div>
-                <div className="mono">近 31 天</div>
-              </div>
-              <div className="flex flex-col">
-                {dailyHistory.length > 0 ? (
-                  dailyHistory.slice(0, 31).map((h) => (
-                    <div
-                      key={h.id}
-                      className="flex items-center justify-between gap-4 border-t border-[color:var(--border)] py-3 first:border-t-0 first:pt-0"
-                    >
-                      <div>
-                        <div className="mono">{h.date}</div>
-                        <div className="text-[11.5px] text-[color:var(--muted)]">
-                          私密状态：{formatPrivateHabitLabel(h.masturbated)}
-                        </div>
-                      </div>
-                      <button className="button" onClick={() => setDailyDate(h.date)}>
-                        查看
-                      </button>
-                    </div>
-                  ))
-                ) : (
-                  <div className="empty">暂无私密记录</div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {tab === "bodyshape" && <BodyShapeTab />}
         {tab === "photos" && <PhotosTab />}
         {tab === "site" && <SiteContentTab active={tab === "site"} />}
         
