@@ -8,7 +8,7 @@ import { ContributionGraphs } from "@/components/ContributionGraphs";
 import { Experience } from "@/components/Experience";
 import { Hero } from "@/components/Hero";
 import { Projects } from "@/components/Projects";
-import { Research } from "@/components/Research";
+import { TechStack } from "@/components/TechStack";
 import { ParallaxSection } from "./ParallaxSection";
 
 interface HomeSectionsProps {
@@ -23,7 +23,7 @@ export function HomeSections({ siteContent }: HomeSectionsProps) {
         <About siteContent={siteContent} />
       </ParallaxSection>
       <ParallaxSection offset={-8}>
-        <Research siteContent={siteContent} />
+        <TechStack siteContent={siteContent} />
       </ParallaxSection>
       <ParallaxSection offset={-8}>
         <Projects siteContent={siteContent} />

@@ -1,4 +1,4 @@
-// 一次性脚本：用代码中的真实履历/项目/研究方向覆盖数据库里的旧站点内容
+// 一次性脚本：用代码中的真实履历/项目/技术栈覆盖数据库里的旧站点内容
 import { neon } from "@neondatabase/serverless";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -49,27 +49,6 @@ const experience = [
   },
 ];
 
-const researchAreas = [
-  {
-    title: "AI Agent 应用",
-    keywords: ["LLM", "Agent", "工具调用"],
-    description:
-      "围绕铁路机务/客运等真实业务场景构建 AI Agent 应用：任务拆解、工具调用、知识检索与流程编排，让智能体稳定地完成复杂业务闭环。",
-  },
-  {
-    title: "Agent 工程化",
-    keywords: ["架构", "评测", "自动化"],
-    description:
-      "从业务流程出发设计 Agent 系统：模块化拆分、工具编排、上下文管理与评测体系，提升智能体的稳定性与交付质量。",
-  },
-  {
-    title: "Web 个人系统",
-    keywords: ["Next.js", "全栈", "个人工具"],
-    description:
-      "用 Next.js 构建个人数字花园，整合日记、计划、笔记与体型追踪，探索 Serverless 与本地存储的混合架构，让个人系统可持续迭代。",
-  },
-];
-
 const projects = [
   {
     name: "机车检修手持机客户端 (jcjx-phone)",
@@ -115,8 +94,6 @@ const about = {
 };
 
 const researchSection = {
-  description:
-    "围绕 AI Agent 应用与业务系统工程化，展示我持续投入的技术方向、工程实践与技术栈。",
   stats: [
     { label: "AI Agent", value: 85 },
     { label: "LLM 应用", value: 80 },
@@ -164,7 +141,6 @@ const merged = {
   ...existing,
   socials,
   experience,
-  researchAreas,
   projects,
   awards: [],
   talks: [],
