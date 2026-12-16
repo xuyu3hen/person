@@ -32,12 +32,12 @@ export default async function EditDiaryPage({
     return (
       <div className="appShell min-h-screen bg-[color:var(--bg)]">
         <div className="container py-16">
-          <div className="card p-6">
-            <div className="text-base font-semibold tracking-tight">未找到日记</div>
-            <div className="mt-2 text-sm text-[color:var(--muted)]">
+          <div className="card p-7">
+            <div className="text-[15px] font-semibold tracking-tight">未找到日记</div>
+            <div className="mt-2 text-[13px] text-[color:var(--muted)]">
               这篇日记可能已被删除。
             </div>
-            <Link href="/admin/diary/" className="button mt-5 text-xs">
+            <Link href="/admin/diary/" className="button mt-5">
               返回日记列表
             </Link>
           </div>

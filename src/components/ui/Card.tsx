@@ -1,22 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { motion, HTMLMotionProps } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
-      className={cn(
-        "rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] text-[color:var(--text)] shadow-sm transition-all hover:shadow-md hover:border-[color:var(--muted)]/50",
-        className
-      )}
-      {...(props as HTMLMotionProps<"div">)}
-    />
+    <div ref={ref} className={cn("card", className)} {...props} />
   )
 );
 Card.displayName = "Card";
@@ -36,7 +25,7 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTML
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn("text-lg font-semibold leading-none tracking-tight", className)}
+      className={cn("text-[16px] font-semibold leading-none tracking-[-0.01em]", className)}
       {...props}
     />
   )

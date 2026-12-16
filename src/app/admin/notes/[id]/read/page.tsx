@@ -45,16 +45,16 @@ export default async function AdminNoteReadPage({ params, searchParams }: PagePr
 
   return (
     <div className="container py-8">
-      <div className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)] p-5">
+      <div className="rounded-[6px] border border-[color:var(--border)] bg-[color:var(--panel)] p-5">
         <div className="sr-only">{title}</div>
-        <pre className="whitespace-pre-wrap break-words text-[15px] leading-[1.7]">
+        <pre className="whitespace-pre-wrap break-words font-sans text-[14px] leading-[1.8]">
           {content}
         </pre>
       </div>
       {debug ? (
-        <div className="mt-6 rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)] p-4">
-          <div className="text-sm font-semibold tracking-tight">Debug</div>
-          <pre className="mt-2 text-xs whitespace-pre-wrap break-words">
+        <div className="mt-6 rounded-[6px] border border-[color:var(--border)] bg-[color:var(--surface)] p-4">
+          <div className="text-[13px] font-semibold tracking-tight">Debug</div>
+          <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-[11.5px]">
             {JSON.stringify(r, null, 2)}
           </pre>
         </div>

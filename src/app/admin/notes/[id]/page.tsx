@@ -48,28 +48,26 @@ export default async function AdminNoteDetailPage({ params }: PageProps) {
 
   return (
     <div className="container py-10">
-      <div className="card p-6">
-        <div className="text-xl font-semibold tracking-tight">{title}</div>
-        <div className="mt-2 text-sm text-[color:var(--muted)]">
+      <div className="card p-7">
+        <div className="pageMeta">Note</div>
+        <div className="mt-2 text-[20px] font-semibold tracking-[-0.02em]">{title}</div>
+        <div className="mono mt-2">
           {visibility} · 创建于 {createdAt.toLocaleString()} · 更新于{" "}
           {updatedAt.toLocaleString()}
         </div>
 
         {tags.length ? (
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-1.5">
             {tags.map((t) => (
-              <span
-                key={t}
-                className="rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-3 py-1 text-xs font-mono text-[color:var(--muted)]"
-              >
+              <span key={t} className="tag">
                 {t}
               </span>
             ))}
           </div>
         ) : null}
 
-        <div className="mt-6 rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)] p-4">
-          <pre className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+        <div className="mt-6 rounded-[6px] border border-[color:var(--border)] bg-[color:var(--surface)] p-5">
+          <pre className="whitespace-pre-wrap break-words font-sans text-[14px] leading-[1.8]">
             {content}
           </pre>
         </div>

@@ -324,69 +324,61 @@ export function PhotosTab() {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.6fr]">
       {/* Left: Albums */}
-      <div className="card p-5 flex flex-col gap-4">
+      <div className="card flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between">
-          <div className="text-base font-semibold tracking-tight">相册</div>
-          <button className="button text-xs" onClick={openCreateForm}>
-            <Plus size={14} />
+          <div className="text-[13px] font-semibold tracking-tight">相册</div>
+          <button className="button" onClick={openCreateForm}>
+            <Plus size={13} />
             新建相册
           </button>
         </div>
 
         {formOpen && (
-          <div className="panelInset flex flex-col gap-3 rounded-2xl p-4">
+          <div className="panelInset flex flex-col gap-3 p-4">
             <input
-              className="rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-2 text-sm"
+              className="input"
               value={formTitle}
               onChange={(e) => setFormTitle(e.target.value)}
               placeholder="相册名称"
               disabled={busy}
             />
             <textarea
-              className="min-h-[72px] rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm"
+              className="textarea min-h-[72px]"
               value={formDescription}
               onChange={(e) => setFormDescription(e.target.value)}
               placeholder="相册描述（可选）"
               disabled={busy}
             />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="seg">
               <button
                 type="button"
-                className={`button text-xs ${
-                  formVisibility === "private"
-                    ? "border-[color:var(--accent)] text-[color:var(--accent)]"
-                    : ""
-                }`}
+                className={`segItem ${formVisibility === "private" ? "segItemActive" : ""}`}
                 onClick={() => setFormVisibility("private")}
                 disabled={busy}
               >
-                <Lock size={13} />
+                <Lock size={12} className="mr-1 inline" />
                 私密
               </button>
               <button
                 type="button"
-                className={`button text-xs ${
-                  formVisibility === "public"
-                    ? "border-[color:var(--accent)] text-[color:var(--accent)]"
-                    : ""
-                }`}
+                className={`segItem ${formVisibility === "public" ? "segItemActive" : ""}`}
                 onClick={() => setFormVisibility("public")}
                 disabled={busy}
               >
-                <Globe size={13} />
+                <Globe size={12} className="mr-1 inline" />
                 公开
               </button>
             </div>
             <div className="flex items-center gap-2">
               <button
-                className="button buttonPrimary text-xs"
+                className="button buttonPrimary"
                 onClick={saveAlbum}
                 disabled={busy}
               >
                 {busy ? "保存中…" : "保存"}
               </button>
               <button
-                className="button text-xs"
+                className="button"
                 onClick={closeForm}
                 disabled={busy}
               >
@@ -396,17 +388,17 @@ export function PhotosTab() {
           </div>
         )}
 
-        <div className="flex flex-col gap-2 max-h-[60vh] overflow-y-auto pr-1 no-scrollbar">
+        <div className="no-scrollbar flex max-h-[60vh] flex-col gap-1 overflow-y-auto pr-1">
           {albums.length ? (
             albums.map((album) => {
               const active = album.id === selectedAlbumId;
               return (
                 <div
                   key={album.id}
-                  className={`card flex cursor-pointer items-center gap-3 border p-3 ${
+                  className={`flex cursor-pointer items-center gap-3 rounded-[6px] border p-2.5 transition-colors ${
                     active
-                      ? "border-[color:var(--accent)]"
-                      : "border-transparent"
+                      ? "border-[color:var(--accent)] bg-[color:var(--surface)]"
+                      : "border-transparent hover:border-[color:var(--border)]"
                   }`}
                   role="button"
                   tabIndex={0}
@@ -418,31 +410,31 @@ export function PhotosTab() {
                     }
                   }}
                 >
-                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)]">
+                  <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[4px] border border-[color:var(--border)] bg-[color:var(--panel)]">
                     {album.displayCoverUrl ? (
                       <Image
                         src={album.displayCoverUrl}
                         alt={album.title}
-                        width={44}
-                        height={44}
+                        width={40}
+                        height={40}
                         unoptimized
                         className="h-full w-full object-cover"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-[color:var(--muted)]">
-                        <Images size={16} />
+                        <Images size={15} />
                       </div>
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-semibold tracking-tight">
+                    <div className="truncate text-[12.5px] font-medium tracking-tight">
                       {album.title}
                     </div>
-                    <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[color:var(--muted)]">
+                    <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-[color:var(--muted)]">
                       {album.visibility === "public" ? (
-                        <Globe size={11} />
+                        <Globe size={10} />
                       ) : (
-                        <Lock size={11} />
+                        <Lock size={10} />
                       )}
                       <span>
                         {album.photoCount} 张 ·{" "}
@@ -451,46 +443,44 @@ export function PhotosTab() {
                     </div>
                   </div>
                   <button
-                    className="button shrink-0 text-xs"
+                    className="button shrink-0 px-2"
                     title="编辑相册"
                     onClick={(e) => {
                       e.stopPropagation();
                       openEditForm(album);
                     }}
                   >
-                    <Pencil size={13} />
+                    <Pencil size={12} />
                   </button>
                 </div>
               );
             })
           ) : (
-            <div className="text-sm text-[color:var(--muted)]">
-              暂无相册，点击右上角「新建相册」开始整理照片。
-            </div>
+            <div className="empty">暂无相册，点击右上角「新建相册」开始整理照片。</div>
           )}
         </div>
 
         {status && (
-          <div className="text-xs text-[color:var(--muted)]">{status}</div>
+          <div className="hint">{status}</div>
         )}
       </div>
 
       {/* Right: Photos */}
-      <div className="card p-5 flex flex-col gap-4">
+      <div className="card flex flex-col gap-4 p-5">
         {selectedAlbum ? (
           <>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <div className="text-base font-semibold tracking-tight">
+                  <div className="text-[13px] font-semibold tracking-tight">
                     {selectedAlbum.title}
                   </div>
-                  <span className="rounded-full border border-[color:var(--border)] px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] text-[color:var(--muted)]">
+                  <span className="badge">
                     {selectedAlbum.visibility === "public" ? "公开" : "私密"}
                   </span>
                 </div>
                 {selectedAlbum.description && (
-                  <div className="mt-1 text-xs text-[color:var(--muted)]">
+                  <div className="mt-1 text-[11.5px] text-[color:var(--muted)]">
                     {selectedAlbum.description}
                   </div>
                 )}
@@ -506,34 +496,34 @@ export function PhotosTab() {
                   disabled={uploading}
                 />
                 <button
-                  className="button buttonPrimary text-xs"
+                  className="button buttonPrimary"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
                 >
-                  <Upload size={14} />
+                  <Upload size={13} />
                   {uploading ? "上传中…" : "上传照片"}
                 </button>
                 <button
-                  className="button text-xs"
+                  className="button buttonDanger"
                   onClick={() => deleteAlbum(selectedAlbum)}
                   disabled={busy}
                 >
-                  <Trash2 size={14} />
+                  <Trash2 size={13} />
                   删除相册
                 </button>
               </div>
             </div>
 
-            <div className="text-xs text-[color:var(--muted)]">
+            <div className="mono">
               共 {photos.length} 张照片 · 每张 ≤ 10MB
             </div>
 
             {photos.length ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                 {photos.map((photo) => (
                   <div
                     key={photo.id}
-                    className="group overflow-hidden rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)]"
+                    className="group overflow-hidden rounded-[6px] border border-[color:var(--border)] bg-[color:var(--panel)]"
                   >
                     <div className="relative aspect-square">
                       <button
@@ -554,25 +544,25 @@ export function PhotosTab() {
                       <div className="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                         <button
                           type="button"
-                          className="rounded-full bg-black/55 p-1.5 text-white hover:bg-black/75"
+                          className="rounded-[3px] bg-black/55 p-1.5 text-white hover:bg-black/75"
                           title="设为相册封面"
                           onClick={() => setCover(photo)}
                         >
-                          <Star size={13} />
+                          <Star size={12} />
                         </button>
                         <button
                           type="button"
-                          className="rounded-full bg-black/55 p-1.5 text-white hover:bg-red-500/90"
+                          className="rounded-[3px] bg-black/55 p-1.5 text-white hover:bg-black/75"
                           title="删除照片"
                           onClick={() => deletePhoto(photo)}
                         >
-                          <Trash2 size={13} />
+                          <Trash2 size={12} />
                         </button>
                       </div>
                     </div>
                     <div className="p-2">
                       <input
-                        className="w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-xs outline-none transition-colors placeholder:text-[color:var(--muted)]/70 hover:border-[color:var(--border)] focus:border-[color:var(--accent)]"
+                        className="w-full rounded-[4px] border border-transparent bg-transparent px-1.5 py-1 text-[11.5px] outline-none transition-colors placeholder:text-[color:var(--faint)] hover:border-[color:var(--border)] focus:border-[color:var(--accent)]"
                         value={photo.caption}
                         placeholder="添加描述…"
                         onChange={(e) =>
@@ -593,13 +583,13 @@ export function PhotosTab() {
                 ))}
               </div>
             ) : (
-              <div className="panelInset rounded-2xl p-8 text-center text-sm text-[color:var(--muted)]">
+              <div className="empty">
                 这个相册还没有照片，点击「上传照片」添加吧。
               </div>
             )}
           </>
         ) : (
-          <div className="panelInset rounded-2xl p-8 text-center text-sm text-[color:var(--muted)]">
+          <div className="empty">
             先在左侧创建或选择一个相册，即可上传并按相册浏览照片。
           </div>
         )}
@@ -608,7 +598,7 @@ export function PhotosTab() {
       {/* Lightbox */}
       {lightboxUrl && (
         <div
-          className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-black/80 p-8 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-black/85 p-8"
           onClick={() => setLightboxUrl(null)}
         >
           <Image
@@ -617,11 +607,11 @@ export function PhotosTab() {
             width={1400}
             height={1400}
             unoptimized
-            className="max-h-full max-w-full rounded-lg object-contain"
+            className="max-h-full max-w-full rounded-[4px] object-contain"
           />
           <button
             type="button"
-            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-xl text-white transition-colors hover:bg-white/30"
+            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-[4px] border border-white/20 bg-black/40 text-lg text-white transition-colors hover:bg-black/60"
             onClick={() => setLightboxUrl(null)}
           >
             ×

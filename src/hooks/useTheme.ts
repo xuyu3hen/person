@@ -1,31 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTheme as useNextTheme } from "next-themes";
+import { useCallback } from "react";
 
 export type ThemeMode = "light" | "dark";
 
-function readInitialTheme(): ThemeMode {
-  if (typeof document === "undefined") return "dark";
-  const t = document.documentElement.dataset.theme;
-  return t === "light" ? "light" : "dark";
-}
+const LIGHT_THEMES = new Set(["light", "anthropic-light"]);
 
 export function useTheme() {
-  const [theme, setTheme] = useState<ThemeMode>(readInitialTheme);
+  const { resolvedTheme, theme, setTheme } = useNextTheme();
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem("theme", theme);
-    } catch {}
-  }, [theme]);
+  const isLight = LIGHT_THEMES.has(resolvedTheme ?? "");
 
   const toggle = useCallback(() => {
-    setTheme((t) => (t === "dark" ? "light" : "dark"));
-  }, []);
+    setTheme(isLight ? "dark" : "light");
+  }, [isLight, setTheme]);
 
-  const isLight = useMemo(() => theme === "light", [theme]);
-
-  return { theme, isLight, setTheme, toggle };
+  return {
+    theme: (theme ?? "system") as ThemeMode | "system",
+    resolvedTheme,
+    isLight,
+    setTheme,
+    toggle,
+  };
 }
-

@@ -38,12 +38,12 @@ export function AlbumGallery({ photos }: { photos: GalleryPhoto[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {photos.map((photo, index) => (
           <button
             key={photo.id}
             type="button"
-            className="group relative aspect-square overflow-hidden rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)] text-left transition-all hover:-translate-y-0.5 hover:border-[color:color-mix(in_srgb,var(--accent)_35%,var(--border))]"
+            className="group relative aspect-square overflow-hidden rounded-[6px] border border-[color:var(--border)] bg-[color:var(--panel)] text-left transition-colors hover:border-[color:var(--border-strong)]"
             onClick={() => setActiveIndex(index)}
           >
             <Image
@@ -52,10 +52,10 @@ export function AlbumGallery({ photos }: { photos: GalleryPhoto[] }) {
               fill
               unoptimized
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px"
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              className="object-cover"
             />
             {photo.caption ? (
-              <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-2 pt-8 text-xs text-white/90">
+              <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent px-3 pb-2 pt-8 text-[11.5px] text-white/90">
                 {photo.caption}
               </span>
             ) : null}
@@ -65,7 +65,7 @@ export function AlbumGallery({ photos }: { photos: GalleryPhoto[] }) {
 
       {activePhoto && activeIndex !== null ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm sm:p-8"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 sm:p-8"
           onClick={close}
         >
           <div
@@ -78,9 +78,9 @@ export function AlbumGallery({ photos }: { photos: GalleryPhoto[] }) {
               width={1600}
               height={1600}
               unoptimized
-              className="max-h-[78vh] w-auto max-w-full rounded-xl object-contain"
+              className="max-h-[78vh] w-auto max-w-full rounded-[4px] object-contain"
             />
-            <div className="flex items-center gap-3 text-xs text-white/80">
+            <div className="flex items-center gap-3 font-mono text-[11px] text-white/70">
               <span>
                 {activeIndex + 1} / {photos.length}
               </span>
@@ -92,36 +92,36 @@ export function AlbumGallery({ photos }: { photos: GalleryPhoto[] }) {
             <>
               <button
                 type="button"
-                className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 sm:left-6"
+                className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[4px] border border-white/20 text-white transition-colors hover:bg-white/10 sm:left-6"
                 onClick={(e) => {
                   e.stopPropagation();
                   showPrev();
                 }}
                 aria-label="上一张"
               >
-                <ChevronLeft size={20} />
+                <ChevronLeft size={18} />
               </button>
               <button
                 type="button"
-                className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 sm:right-6"
+                className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[4px] border border-white/20 text-white transition-colors hover:bg-white/10 sm:right-6"
                 onClick={(e) => {
                   e.stopPropagation();
                   showNext();
                 }}
                 aria-label="下一张"
               >
-                <ChevronRight size={20} />
+                <ChevronRight size={18} />
               </button>
             </>
           ) : null}
 
           <button
             type="button"
-            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-[4px] border border-white/20 text-white transition-colors hover:bg-white/10"
             onClick={close}
             aria-label="关闭"
           >
-            <X size={18} />
+            <X size={17} />
           </button>
         </div>
       ) : null}

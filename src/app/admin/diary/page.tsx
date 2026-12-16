@@ -16,13 +16,13 @@ export default async function AdminDiaryPage() {
 
   return (
     <div className="appShell min-h-screen bg-[color:var(--bg)]">
-      <header className="sticky top-0 z-30 border-b border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--bg)_94%,transparent)] backdrop-blur-sm">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-3">
-          <Link href="/admin/" className="button text-xs">
-            <ArrowLeft size={14} />
+          <Link href="/admin/" className="button">
+            <ArrowLeft size={13} />
             控制台
           </Link>
-          <div className="text-sm font-semibold tracking-tight">日记工作台</div>
+          <div className="text-[13px] font-semibold tracking-tight">日记工作台</div>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-5 py-7">

@@ -1,11 +1,16 @@
 import Link from "next/link";
 
+import { Footer } from "@/components/Footer";
+import { TopNav } from "@/components/TopNav";
 import { ensureSchema, getSql } from "@/lib/db";
+import { getSiteContentSafe } from "@/lib/site-content";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export default async function PostsPage() {
+  const siteContent = (await getSiteContentSafe()).content;
+
   await ensureSchema();
   const sql = getSql();
   const result = await sql`
@@ -26,45 +31,52 @@ export default async function PostsPage() {
   });
 
   return (
-    <div className="container py-10">
-      <div className="text-xl font-semibold tracking-tight">文章</div>
-      <div className="mt-2 text-sm text-[color:var(--muted)]">
-        公开文章列表（从日记后台的 public 笔记生成）。
-      </div>
+    <div className="appShell flex min-h-[100svh] flex-col">
+      <TopNav siteContent={siteContent} />
+      <main className="flex-1">
+        <div className="container pb-20">
+          <div className="pageHeader">
+            <div className="pageMeta">Writing</div>
+            <h1 className="pageTitle">文章</h1>
+            <p className="pageLead">
+              公开文章列表（从日记后台的 public 笔记生成）。
+            </p>
+          </div>
 
-      <div className="mt-6 flex flex-col gap-3">
-        {posts.length ? (
-          posts.map((p) => (
-            <Link
-              key={p.id}
-              href={`/posts/${p.id}`}
-              className="card p-5 hover:bg-[color:color-mix(in_srgb,var(--panel)_85%,transparent)] transition-colors"
-            >
-              <div className="text-base font-semibold tracking-tight">
-                {p.title}
-              </div>
-              <div className="mt-1 text-xs text-[color:var(--muted)]">
-                {p.createdAt.toLocaleString()}
-              </div>
-              {p.tags.length ? (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {p.tags.map((t) => (
-                    <span
-                      key={t}
-                      className="rounded-full border border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--panel)_70%,transparent)] px-3 py-1 text-xs font-mono text-[color:var(--muted)]"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-            </Link>
-          ))
-        ) : (
-          <div className="text-sm text-[color:var(--muted)]">暂无文章</div>
-        )}
-      </div>
+          <div className="flex flex-col">
+            {posts.length ? (
+              posts.map((p) => (
+                <Link
+                  key={p.id}
+                  href={`/posts/${p.id}`}
+                  className="flex flex-col gap-2 border-b border-[color:var(--border)] py-5 transition-colors hover:bg-[color:var(--surface)] sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[15.5px] font-medium tracking-[-0.01em]">
+                      {p.title}
+                    </div>
+                    {p.tags.length ? (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {p.tags.map((t) => (
+                          <span key={t} className="tag">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="mono shrink-0">
+                    {p.createdAt.toLocaleDateString()}
+                  </div>
+                </Link>
+              ))
+            ) : (
+              <div className="empty mt-6">暂无文章</div>
+            )}
+          </div>
+        </div>
+      </main>
+      <Footer siteContent={siteContent} />
     </div>
   );
 }
-
