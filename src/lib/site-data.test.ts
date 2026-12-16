@@ -7,7 +7,6 @@ describe("site-data", () => {
     const ids = nav.map((n) => n.id);
     expect(ids).toEqual([
       "home",
-      "about",
       "projects",
       "contact",
     ]);

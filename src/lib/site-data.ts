@@ -106,7 +106,6 @@ export const site = {
 
 export const nav = [
   { id: "home", label: "首页" },
-  { id: "about", label: "关于我" },
   { id: "projects", label: "开源项目" },
   { id: "contact", label: "联系方式" },
 ] as const;

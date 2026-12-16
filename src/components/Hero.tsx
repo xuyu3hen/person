@@ -23,6 +23,13 @@ export function Hero({ siteContent }: { siteContent: SiteContent }) {
             <p className="max-w-2xl text-[15.5px] leading-8 text-[color:var(--muted)]">
               {siteContent.hero.description}
             </p>
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[12px] text-[color:var(--muted)]">
+              <span className="pageMeta">MBTI</span>
+              <span className="font-medium tracking-[0.08em] text-[color:var(--text)]">
+                {siteContent.about.mbti}
+              </span>
+              <span>{siteContent.about.mbtiLabel}</span>
+            </div>
           </div>
 
           <div className="grid gap-6 border-t border-[color:var(--border)] pt-6 sm:grid-cols-[1fr_auto] sm:items-end">

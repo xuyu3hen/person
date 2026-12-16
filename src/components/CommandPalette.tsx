@@ -7,7 +7,6 @@ import {
   Search,
   FileText,
   Home,
-  User,
   FolderGit2,
   Images,
   Briefcase,
@@ -41,14 +40,6 @@ export function CommandPalette() {
       icon: <Home size={16} />,
       action: () => scrollToSection("home", router),
       keywords: ["home", "index", "首页", "主页"],
-    },
-    {
-      id: "about",
-      label: "关于我",
-      description: "了解我的背景和经历",
-      icon: <User size={16} />,
-      action: () => scrollToSection("about", router),
-      keywords: ["about", "关于", "介绍", "背景"],
     },
     {
       id: "projects",
