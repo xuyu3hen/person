@@ -18,9 +18,6 @@ export function Navbar({ children }: { children?: React.ReactNode }) {
             <Link href="/" className="transition-colors hover:text-[color:var(--text)]">
               首页
             </Link>
-            <Link href="/posts" className="transition-colors hover:text-[color:var(--text)]">
-              文章
-            </Link>
             <Link href="/photos" className="transition-colors hover:text-[color:var(--text)]">
               相册
             </Link>

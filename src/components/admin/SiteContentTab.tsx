@@ -874,22 +874,6 @@ export function SiteContentTab({ active }: { active: boolean }) {
               }
             />
           </Field>
-          <Field label="页脚 Source 链接">
-            <input
-              className={inputClass}
-              value={draft.footer.sourceUrl}
-              onChange={(e) =>
-                setDraft((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        footer: { ...prev.footer, sourceUrl: e.target.value },
-                      }
-                    : prev
-                )
-              }
-            />
-          </Field>
         </Panel>
       </div>
     </div>

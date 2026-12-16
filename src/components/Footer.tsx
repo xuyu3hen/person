@@ -12,13 +12,10 @@ export function Footer({ siteContent }: { siteContent: SiteContent }) {
   const bilibili = siteContent.socials.find(
     (x) => x.label === "Bilibili"
   )?.href;
-  const gitee = siteContent.socials.find((x) => x.label === "Gitee")?.href;
 
   const links = [
     { label: "知乎", href: zhihu },
     { label: "B 站", href: bilibili },
-    { label: "Gitee", href: gitee },
-    { label: "Source", href: siteContent.footer.sourceUrl },
   ].filter((item): item is { label: string; href: string } => Boolean(item.href));
 
   return (

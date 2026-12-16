@@ -80,12 +80,6 @@ export function TopNav({ siteContent }: { siteContent: SiteContent }) {
             时间流
           </Link>
           <Link
-            href="/posts"
-            className="px-3 py-1.5 text-[13px] text-[color:var(--muted)] transition-colors hover:text-[color:var(--text)]"
-          >
-            文章
-          </Link>
-          <Link
             href="/photos"
             className="px-3 py-1.5 text-[13px] text-[color:var(--muted)] transition-colors hover:text-[color:var(--text)]"
           >
@@ -146,15 +140,7 @@ export function TopNav({ siteContent }: { siteContent: SiteContent }) {
               onClick={() => setOpen(false)}
             >
               <span>时间流</span>
-              <span className="mono">日记 + 笔记</span>
-            </Link>
-            <Link
-              href="/posts"
-              className="flex items-center justify-between border-b border-[color:var(--border)] py-3 text-[13px] text-[color:var(--muted)]"
-              onClick={() => setOpen(false)}
-            >
-              <span>文章</span>
-              <span className="mono">公开笔记</span>
+              <span className="mono">日记 · 笔记 · 文章</span>
             </Link>
             <Link
               href="/photos"

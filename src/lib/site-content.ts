@@ -46,7 +46,6 @@ export type ExperienceSectionContent = {
 
 export type FooterContent = {
   description: string;
-  sourceUrl: string;
 };
 
 export type SiteProfile = {
@@ -123,7 +122,7 @@ export const defaultSiteContent: SiteContent = {
   },
   about: {
     mbti: "INTJ",
-    mbtiLabel: "Architect · 建筑师",
+    mbtiLabel: "Architect",
   },
   projectsSection: {
     description: "精选项目卡片，包含技术栈与 Repo / Demo 入口。",
@@ -141,7 +140,6 @@ export const defaultSiteContent: SiteContent = {
   talks: [...site.talks],
   footer: {
     description: "Build quietly. Think deeply. Iterate daily.",
-    sourceUrl: "https://github.com/xuyu3hen/person",
   },
 };
 
@@ -181,14 +179,40 @@ function normalizeNavItems(value: unknown): SiteNavItem[] {
 
 function normalizeSocials(value: unknown): SocialLink[] {
   if (!Array.isArray(value)) return defaultSiteContent.socials;
-  return value.map((item, index) => {
-    const fallback = defaultSiteContent.socials[index] ?? { label: "", href: "" };
-    const row = isRecord(item) ? item : {};
-    return {
-      label: stringOrFallback(row.label, fallback.label),
-      href: stringOrFallback(row.href, fallback.href),
-    };
-  });
+  return value
+    .map((item, index) => {
+      const fallback = defaultSiteContent.socials[index] ?? { label: "", href: "" };
+      const row = isRecord(item) ? item : {};
+      return {
+        label: stringOrFallback(row.label, fallback.label),
+        href: stringOrFallback(row.href, fallback.href),
+      };
+    })
+    // GitHub / Gitee 入口已下线，历史数据里的残留在这里统一丢弃
+    .filter(
+      (item) =>
+        !/^(github|gitee)$/i.test(item.label.trim()) &&
+        !/github\.com|gitee\.com/i.test(item.href)
+    );
+}
+
+/** 只保留英文角色名，去掉中文、重复项与多余的间隔符 */
+function normalizeMbtiLabel(value: unknown, mbti: string): string {
+  const fallback = defaultSiteContent.about.mbtiLabel;
+  if (typeof value !== "string") return fallback;
+  const parts = value
+    .replace(/[\u3400-\u9fff]/g, "")
+    .split(/[·•・|/,，、]/)
+    .map((part) => part.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  const unique: string[] = [];
+  for (const part of parts) {
+    const normalized = part.toLowerCase();
+    if (normalized === mbti.trim().toLowerCase()) continue;
+    if (unique.some((item) => item.toLowerCase() === normalized)) continue;
+    unique.push(part);
+  }
+  return unique.join(" · ") || fallback;
 }
 
 function normalizeProjects(value: unknown): Project[] {
@@ -299,7 +323,10 @@ export function normalizeSiteContent(value: unknown): SiteContent {
     },
     about: {
       mbti: stringOrFallback(about.mbti, defaultSiteContent.about.mbti),
-      mbtiLabel: stringOrFallback(about.mbtiLabel, defaultSiteContent.about.mbtiLabel),
+      mbtiLabel: normalizeMbtiLabel(
+        about.mbtiLabel,
+        stringOrFallback(about.mbti, defaultSiteContent.about.mbti)
+      ),
     },
     projectsSection: {
       description: stringOrFallback(
@@ -331,7 +358,6 @@ export function normalizeSiteContent(value: unknown): SiteContent {
     talks: normalizeAwardsOrTalks(row.talks, defaultSiteContent.talks),
     footer: {
       description: stringOrFallback(footer.description, defaultSiteContent.footer.description),
-      sourceUrl: stringOrFallback(footer.sourceUrl, defaultSiteContent.footer.sourceUrl),
     },
   };
 }

@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 
 import { Footer } from "@/components/Footer";
-import { TimelineFeed, normalizeFeedFilter } from "@/components/TimelineFeed";
+import { TimelineFeed } from "@/components/TimelineFeed";
 import { TopNav } from "@/components/TopNav";
 import { ensureSchema, getSql } from "@/lib/db";
 import type { DiaryEntry } from "@/lib/diary";
-import { diaryToFeedItem, noteToFeedItem, sortFeedItems, type FeedItem } from "@/lib/feed";
+import {
+  diaryToFeedItem,
+  normalizeFeedFilter,
+  noteToFeedItem,
+  sortFeedItems,
+  type FeedItem,
+} from "@/lib/feed";
 import { getSiteContentSafe } from "@/lib/site-content";
 
 export const runtime = "nodejs";

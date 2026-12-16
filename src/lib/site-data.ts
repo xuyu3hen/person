@@ -71,13 +71,11 @@ export const site = {
   email: "yu3hen@126.com",
   cvUrl: "/cv.txt",
   socials: [
-    { label: "GitHub", href: "https://github.com/xuyu3hen" },
     { label: "知乎", href: "https://www.zhihu.com/people/miting-92" },
     {
       label: "Bilibili",
       href: "https://space.bilibili.com/337301704?spm_id_from=333.1007.0.0",
     },
-    { label: "Gitee", href: "https://gitee.com/xu-yuchen00" },
   ] satisfies SocialLink[],
   projects,
   experience: [

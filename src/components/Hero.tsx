@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageSquare, Play, GitBranch, Link2, Mail, MapPin } from "lucide-react";
+import { MessageSquare, Play, Link2, Mail, MapPin } from "lucide-react";
 
 import type { SiteContent } from "@/lib/site-content";
 import { TypewriterCarousel } from "./TypewriterCarousel";
@@ -11,24 +11,20 @@ function SocialIcon({ label }: { label: string }) {
       return <MessageSquare size={14} />;
     case "bilibili":
       return <Play size={14} />;
-    case "gitee":
-      return <GitBranch size={14} />;
     default:
       return <Link2 size={14} />;
   }
 }
 
 export function Hero({ siteContent }: { siteContent: SiteContent }) {
-  const socials = siteContent.socials.filter(
-    (s) => s.href.trim().length > 0 && s.label.toLowerCase() !== "github"
-  );
+  const socials = siteContent.socials.filter((s) => s.href.trim().length > 0);
+  const mbtiLabel = siteContent.about.mbtiLabel.trim();
 
   return (
     <section id="home" className="section">
       <div className="container">
         <div className="flex flex-col gap-8 pt-16 pb-14 sm:pt-24 sm:pb-20">
           <div className="flex flex-col gap-4">
-            <div className="sectionEyebrow">{siteContent.profile.title}</div>
             <h1 className="max-w-3xl text-[clamp(2.3rem,5.2vw,3.7rem)] font-semibold leading-[1.06] tracking-[-0.04em]">
               {siteContent.profile.name}
             </h1>
@@ -43,7 +39,12 @@ export function Hero({ siteContent }: { siteContent: SiteContent }) {
               <span className="font-medium tracking-[0.06em] text-[color:var(--text)]">
                 {siteContent.about.mbti}
               </span>
-              <span>{siteContent.about.mbtiLabel}</span>
+              {mbtiLabel ? (
+                <>
+                  <span className="text-[color:var(--faint)]">·</span>
+                  <span>{mbtiLabel}</span>
+                </>
+              ) : null}
             </span>
             <span className="hidden h-3 w-px bg-[color:var(--border)] sm:block" />
             <a

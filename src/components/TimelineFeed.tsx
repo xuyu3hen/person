@@ -2,15 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import { MarkdownContent } from "@/components/MarkdownContent";
 import { countChars, getMoodInfo, getWeatherInfo, readingMinutes } from "@/lib/diary";
 import { formatDay, formatMonth, toDayKey } from "@/lib/date-format";
-import type { FeedItem } from "@/lib/feed";
-
-export type FeedFilter = "all" | "diary" | "note" | "article" | "photo";
+import { normalizeFeedFilter, type FeedFilter, type FeedItem } from "@/lib/feed";
 
 const FILTERS: { key: FeedFilter; label: string }[] = [
   { key: "all", label: "全部" },
@@ -20,8 +18,19 @@ const FILTERS: { key: FeedFilter; label: string }[] = [
   { key: "photo", label: "照片" },
 ];
 
-export function normalizeFeedFilter(value?: string | null): FeedFilter {
-  return FILTERS.some((filter) => filter.key === value) ? (value as FeedFilter) : "all";
+const FILTER_EVENT = "timeline-filter-change";
+
+function subscribeFilter(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  window.addEventListener(FILTER_EVENT, callback);
+  return () => {
+    window.removeEventListener("popstate", callback);
+    window.removeEventListener(FILTER_EVENT, callback);
+  };
+}
+
+function readFilter() {
+  return normalizeFeedFilter(new URLSearchParams(window.location.search).get("type"));
 }
 
 function PhotoGrid({
@@ -207,24 +216,15 @@ export function TimelineFeed({
   const [lightbox, setLightbox] = useState<{ photos: string[]; index: number } | null>(
     null
   );
-  const [filter, setFilter] = useState<FeedFilter>(initialType);
+  const filter = useSyncExternalStore(subscribeFilter, readFilter, () => initialType);
 
-  // 筛选同步到 URL，刷新或分享时保持当前分类
-  useEffect(() => {
+  function selectFilter(next: FeedFilter) {
     const url = new URL(window.location.href);
-    if (filter === "all") url.searchParams.delete("type");
-    else url.searchParams.set("type", filter);
+    if (next === "all") url.searchParams.delete("type");
+    else url.searchParams.set("type", next);
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-  }, [filter]);
-
-  useEffect(() => {
-    const onPopState = () => {
-      const value = new URLSearchParams(window.location.search).get("type");
-      setFilter(normalizeFeedFilter(value));
-    };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+    window.dispatchEvent(new Event(FILTER_EVENT));
+  }
 
   const counts = useMemo(
     () => ({
@@ -295,7 +295,7 @@ export function TimelineFeed({
               type="button"
               aria-pressed={filter === option.key}
               className={`segItem ${filter === option.key ? "segItemActive" : ""}`}
-              onClick={() => setFilter(option.key)}
+              onClick={() => selectFilter(option.key)}
             >
               {option.label}
               <span className="ml-1.5 font-mono text-[10.5px] text-[color:var(--faint)]">

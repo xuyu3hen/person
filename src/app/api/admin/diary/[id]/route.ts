@@ -24,8 +24,8 @@ export async function PUT(
     const body = await req.json();
     const { title, content, date, mood, weather, tags, photos } = body;
 
-    if (!title || !content || !date) {
-      throw Object.assign(new Error("Title, content, and date are required"), { status: 400 });
+    if (!title || !content) {
+      throw Object.assign(new Error("Title and content are required"), { status: 400 });
     }
 
     const now = new Date().toISOString();

@@ -13,6 +13,15 @@ const timeFormatter = new Intl.DateTimeFormat("zh-CN", {
 
 export type FeedItemType = "diary" | "note" | "article";
 
+export type FeedFilter = "all" | "diary" | "note" | "article" | "photo";
+
+const FEED_FILTERS: FeedFilter[] = ["all", "diary", "note", "article", "photo"];
+
+/** 把 URL 里的 ?type= 归一成合法筛选值，非法值回落到全部 */
+export function normalizeFeedFilter(value?: string | null): FeedFilter {
+  return FEED_FILTERS.includes(value as FeedFilter) ? (value as FeedFilter) : "all";
+}
+
 export type FeedItem = {
   type: FeedItemType;
   id: string;

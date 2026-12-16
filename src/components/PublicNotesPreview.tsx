@@ -61,7 +61,7 @@ export function PublicNotesPreview({ notes }: { notes?: PublicNote[] }) {
         </div>
 
         <div className="mt-8 flex justify-end">
-          <Link href="/posts" className="button">
+          <Link href="/timeline/?type=article" className="button">
             <span>查看全部文章</span>
             <ChevronRight size={14} />
           </Link>
