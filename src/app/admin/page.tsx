@@ -16,6 +16,7 @@ import {
 } from "date-fns";
 import dynamic from "next/dynamic";
 
+import { MarkdownContent } from "@/components/MarkdownContent";
 import type { ComposeKind } from "@/components/admin/NoteComposer";
 
 // 重组件按需加载，缩小 /admin 首屏 JS
@@ -1209,9 +1210,10 @@ export default function AdminPage() {
                   {formatDayTime(viewingNote.createdAt)}
                 </div>
                 <div className="mt-4 max-h-[68vh] overflow-y-auto rounded-[6px] border border-[color:var(--border)] bg-[color:var(--panel)] p-4">
-                  <pre className="whitespace-pre-wrap break-words font-sans text-[14px] leading-[1.8]">
-                    {viewingNote.content}
-                  </pre>
+                  <MarkdownContent
+                    content={viewingNote.content}
+                    className="leading-[1.8]"
+                  />
                 </div>
               </div>
             ) : (

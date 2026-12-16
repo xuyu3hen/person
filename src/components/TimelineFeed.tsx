@@ -5,70 +5,10 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
+import { MarkdownContent } from "@/components/MarkdownContent";
 import { countChars, getMoodInfo, getWeatherInfo, readingMinutes } from "@/lib/diary";
 import { formatDay, formatMonth, toDayKey } from "@/lib/date-format";
 import type { FeedItem } from "@/lib/feed";
-
-function renderInline(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean);
-  return parts.map((part, i) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return (
-        <strong key={i} className="font-semibold text-[color:var(--text)]">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    if (part.startsWith("`") && part.endsWith("`")) {
-      return (
-        <code
-          key={i}
-          className="rounded-[3px] border border-[color:var(--border)] bg-[color:var(--surface)] px-1.5 py-0.5 font-mono text-[0.92em]"
-        >
-          {part.slice(1, -1)}
-        </code>
-      );
-    }
-    return <span key={i}>{part}</span>;
-  });
-}
-
-function FeedContent({ content }: { content: string }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      {content.split(/\r?\n/).map((line, i) => {
-        const heading = line.match(/^(#{1,4})\s+(.*)$/);
-        if (heading) {
-          return (
-            <div key={i} className="mt-1 text-[15px] font-semibold tracking-tight">
-              {renderInline(heading[2])}
-            </div>
-          );
-        }
-        if (/^>\s?/.test(line)) {
-          return (
-            <div
-              key={i}
-              className="border-l border-[color:var(--border-strong)] pl-3 text-[color:var(--muted)]"
-            >
-              {renderInline(line.replace(/^>\s?/, ""))}
-            </div>
-          );
-        }
-        if (/^[-*+]\s+/.test(line)) {
-          return (
-            <div key={i} className="flex gap-2">
-              <span className="mt-[1px] text-[color:var(--faint)]">–</span>
-              <span>{renderInline(line.replace(/^[-*+]\s+/, ""))}</span>
-            </div>
-          );
-        }
-        if (!line.trim()) return <div key={i} className="h-1.5" />;
-        return <div key={i}>{renderInline(line)}</div>;
-      })}
-    </div>
-  );
-}
 
 function PhotoGrid({
   photos,
@@ -179,7 +119,7 @@ function FeedCard({
             (expanded || !collapsible ? "" : "max-h-[168px] overflow-hidden")
           }
         >
-          <FeedContent content={item.content} />
+          <MarkdownContent content={item.content} />
         </div>
         {!expanded && collapsible ? (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[color:var(--bg)] to-transparent" />
