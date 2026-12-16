@@ -8,7 +8,6 @@ import {
   FileText,
   Home,
   User,
-  FlaskConical,
   FolderGit2,
   Images,
   Briefcase,
@@ -50,14 +49,6 @@ export function CommandPalette() {
       icon: <User size={16} />,
       action: () => scrollToSection("about", router),
       keywords: ["about", "关于", "介绍", "背景"],
-    },
-    {
-      id: "research",
-      label: "研究方向",
-      description: "查看我的研究兴趣和方向",
-      icon: <FlaskConical size={16} />,
-      action: () => scrollToSection("research", router),
-      keywords: ["research", "研究", "方向", "兴趣"],
     },
     {
       id: "projects",
@@ -190,10 +181,10 @@ export function CommandPalette() {
       {/* Trigger hint */}
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-40 card p-2.5 shadow-lg hover:shadow-xl transition-shadow group"
+        className="fixed bottom-5 right-5 z-40 flex h-9 w-9 items-center justify-center rounded-[6px] border border-[color:var(--border-strong)] bg-[color:var(--panel)] text-[color:var(--muted)] transition-colors hover:text-[color:var(--text)]"
         title="命令面板 (Cmd+K)"
       >
-        <Command size={16} className="text-[color:var(--muted)] group-hover:text-[color:var(--accent)] transition-colors" />
+        <Command size={15} />
       </button>
 
       {/* Overlay + Panel */}
@@ -201,7 +192,7 @@ export function CommandPalette() {
         {open && (
           <>
             <motion.div
-              className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
+              className="fixed inset-0 z-50 bg-black/45"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -214,10 +205,10 @@ export function CommandPalette() {
               exit={{ opacity: 0, scale: 0.95, y: -12 }}
               transition={{ duration: 0.18, ease: "easeOut" }}
             >
-              <div className="card overflow-hidden shadow-2xl">
+              <div className="overflow-hidden rounded-[8px] border border-[color:var(--border-strong)] bg-[color:var(--panel-strong)]">
                 {/* Search */}
-                <div className="flex items-center gap-3 px-4 py-3 border-b border-[color:var(--border)]">
-                  <Search size={16} className="text-[color:var(--muted)] flex-shrink-0" />
+                <div className="flex items-center gap-3 border-b border-[color:var(--border)] px-4 py-3">
+                  <Search size={15} className="flex-shrink-0 text-[color:var(--muted)]" />
                   <input
                     ref={inputRef}
                     type="text"
@@ -225,17 +216,15 @@ export function CommandPalette() {
                     onChange={(e) => handleQueryChange(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder="输入命令搜索..."
-                    className="flex-1 bg-transparent text-sm outline-none placeholder:text-[color:var(--muted)]/50"
+                    className="flex-1 bg-transparent text-[13.5px] outline-none placeholder:text-[color:var(--faint)]"
                   />
-                  <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-[color:var(--border)] text-[color:var(--muted)] font-mono">
-                    ESC
-                  </kbd>
+                  <kbd className="kbd">ESC</kbd>
                 </div>
 
                 {/* Results */}
-                <div ref={listRef} className="max-h-[320px] overflow-y-auto py-2">
+                <div ref={listRef} className="max-h-[320px] overflow-y-auto py-1">
                   {filteredCommands.length === 0 ? (
-                    <div className="px-4 py-8 text-center text-sm text-[color:var(--muted)]">
+                    <div className="px-4 py-8 text-center text-[13px] text-[color:var(--muted)]">
                       没有找到匹配的命令
                     </div>
                   ) : (
@@ -247,32 +236,32 @@ export function CommandPalette() {
                           cmd.action();
                           reset();
                         }}
-                        className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors ${
+                        className={`flex cursor-pointer items-center gap-3 px-4 py-2.5 transition-colors ${
                           i === activeIndex
-                            ? "bg-[color:var(--accent)]/10 text-[color:var(--accent)]"
-                            : "text-[color:var(--text)] hover:bg-[color:var(--border)]/30"
+                            ? "bg-[color:var(--surface)] text-[color:var(--text)]"
+                            : "text-[color:var(--muted)] hover:bg-[color:var(--surface)] hover:text-[color:var(--text)]"
                         }`}
                         onMouseEnter={() => setActiveIndex(i)}
                       >
                         <span
                           className={
                             i === activeIndex
-                              ? "text-[color:var(--accent)]"
+                              ? "text-[color:var(--text)]"
                               : "text-[color:var(--muted)]"
                           }
                         >
                           {cmd.icon}
                         </span>
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium">{cmd.label}</div>
+                          <div className="text-[13.5px] font-medium">{cmd.label}</div>
                           {cmd.description && (
-                            <div className="text-xs text-[color:var(--muted)] truncate">
+                            <div className="truncate text-[11.5px] text-[color:var(--muted)]">
                               {cmd.description}
                             </div>
                           )}
                         </div>
                         {i === activeIndex && (
-                          <ArrowRight size={14} className="text-[color:var(--accent)] flex-shrink-0" />
+                          <ArrowRight size={13} className="flex-shrink-0 text-[color:var(--faint)]" />
                         )}
                       </div>
                     ))
@@ -280,17 +269,17 @@ export function CommandPalette() {
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center gap-4 px-4 py-2 border-t border-[color:var(--border)] text-[10px] text-[color:var(--muted)]">
+                <div className="flex items-center gap-4 border-t border-[color:var(--border)] px-4 py-2 text-[10.5px] text-[color:var(--faint)]">
                   <span className="flex items-center gap-1">
-                    <kbd className="px-1 py-0.5 rounded bg-[color:var(--border)]">↑↓</kbd>
+                    <kbd className="kbd">↑↓</kbd>
                     导航
                   </span>
                   <span className="flex items-center gap-1">
-                    <kbd className="px-1 py-0.5 rounded bg-[color:var(--border)]">↵</kbd>
+                    <kbd className="kbd">↵</kbd>
                     选择
                   </span>
                   <span className="flex items-center gap-1">
-                    <kbd className="px-1 py-0.5 rounded bg-[color:var(--border)]">Esc</kbd>
+                    <kbd className="kbd">Esc</kbd>
                     关闭
                   </span>
                 </div>

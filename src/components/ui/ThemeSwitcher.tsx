@@ -26,29 +26,28 @@ export function ThemeSwitcher() {
     return () => clearTimeout(timer);
   }, []);
 
-  if (!mounted) return <div className="w-10 h-10" />; // placeholder
+  if (!mounted) return <div className="h-8 w-8" />;
 
   return (
     <div className="relative">
       <Button
         variant="ghost"
-        size="icon"
+        size="sm"
+        className="h-8 w-8 px-0"
         onClick={() => setOpen(!open)}
         aria-label="Toggle theme"
       >
-        <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-        <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-        <span className="sr-only">Toggle theme</span>
+        <Sun className="h-[15px] w-[15px]" />
       </Button>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute right-0 top-12 w-48 rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] p-1 shadow-lg backdrop-blur-xl z-50"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.12, ease: "easeOut" }}
+            className="absolute right-0 top-10 z-50 w-48 rounded-[6px] border border-[color:var(--border-strong)] bg-[color:var(--panel-strong)] p-1"
           >
             {THEMES.map((t) => (
               <button
@@ -58,10 +57,10 @@ export function ThemeSwitcher() {
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors",
+                  "flex w-full items-center gap-2 rounded-[4px] px-3 py-1.5 text-[12.5px] transition-colors",
                   theme === t.value
-                    ? "bg-[color:var(--accent)] text-[color:var(--bg)]"
-                    : "text-[color:var(--text)] hover:bg-[color:color-mix(in_srgb,var(--border)_50%,transparent)]"
+                    ? "bg-[color:var(--surface)] text-[color:var(--text)]"
+                    : "text-[color:var(--muted)] hover:bg-[color:var(--surface)] hover:text-[color:var(--text)]"
                 )}
               >
                 <t.icon size={14} />

@@ -11,7 +11,6 @@ import {
   ImagePlus,
   Loader2,
   Save,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 
@@ -221,36 +220,33 @@ export function DiaryEditor({
     }
   }
 
-  const inputClass =
-    "w-full rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm outline-none transition-colors focus:border-[color:var(--accent)]";
+  const inputClass = "input";
 
   return (
     <div className="appShell min-h-screen bg-[color:var(--bg)]">
-      <header className="sticky top-0 z-30 border-b border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--bg)_94%,transparent)] backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-5 py-3">
-          <Link href="/admin/diary/" className="button text-xs">
-            <ArrowLeft size={14} />
+          <Link href="/admin/diary/" className="button">
+            <ArrowLeft size={13} />
             返回日记
           </Link>
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] uppercase tracking-[0.22em] text-[color:var(--muted)]">
-              Diary Studio
-            </div>
-            <div className="text-base font-semibold tracking-tight">
+            <div className="pageMeta">Diary Studio</div>
+            <div className="text-[15px] font-semibold tracking-[-0.01em]">
               {mode === "edit" ? "编辑日记" : "写日记"}
             </div>
           </div>
           {status ? (
-            <span className="text-xs text-[color:var(--muted)]">{status}</span>
+            <span className="text-[11.5px] text-[color:var(--muted)]">{status}</span>
           ) : null}
           {mode === "edit" ? (
-            <button className="button text-xs" onClick={remove} disabled={isSaving}>
-              <Trash2 size={14} />
+            <button className="button buttonDanger" onClick={remove} disabled={isSaving}>
+              <Trash2 size={13} />
               删除
             </button>
           ) : null}
           <button
-            className="button buttonPrimary text-xs"
+            className="button buttonPrimary"
             onClick={save}
             disabled={isSaving}
           >
@@ -268,18 +264,18 @@ export function DiaryEditor({
         {/* 写作区 */}
         <section className="card flex flex-col gap-4 p-5">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-2 text-sm">
-              <CalendarDays size={14} className="text-[color:var(--accent)]" />
+            <label className="input flex w-auto items-center gap-2 py-2">
+              <CalendarDays size={13} className="text-[color:var(--muted)]" />
               <input
                 type="date"
                 value={date}
                 max={todayYmd()}
                 onChange={(e) => setDate(e.target.value)}
-                className="bg-transparent text-sm outline-none"
+                className="bg-transparent text-[13px] outline-none"
                 disabled={isSaving}
               />
             </label>
-            <span className="rounded-full border border-[color:color-mix(in_srgb,var(--accent)_24%,var(--border))] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] px-3 py-1.5 text-xs text-[color:var(--accent)]">
+            <span className="badge">
               自动日期 · {formatDiaryDate(date)}
             </span>
           </div>
@@ -290,7 +286,6 @@ export function DiaryEditor({
                 标题
               </span>
               <span className="flex items-center gap-1 text-[11px] text-[color:var(--muted)]">
-                <Sparkles size={11} className="text-[color:var(--accent)]" />
                 {titleTouched
                   ? "手动编辑后不再自动更新"
                   : "已从正文首行自动生成"}
@@ -310,7 +305,7 @@ export function DiaryEditor({
 
           <div className="flex-1">
             <textarea
-              className="min-h-[380px] w-full resize-y rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-4 text-[15px] leading-7 outline-none transition-colors focus:border-[color:var(--accent)]"
+              className="textarea min-h-[380px] text-[15px] leading-7"
               value={content}
               onChange={(e) => handleContentChange(e.target.value)}
               placeholder="今天发生了什么？支持 Markdown 文本…"
@@ -338,10 +333,10 @@ export function DiaryEditor({
                       key={tag}
                       type="button"
                       onClick={() => toggleTag(tag)}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-mono transition-colors ${
+                      className={`tag transition-colors ${
                         active
-                          ? "border border-[color:var(--accent)] bg-[color:color-mix(in_srgb,var(--accent)_16%,transparent)] text-[color:var(--accent)]"
-                          : "border border-[color:var(--border)] text-[color:var(--muted)] hover:border-[color:var(--accent)]"
+                          ? "border-[color:var(--accent)] text-[color:var(--accent)]"
+                          : "hover:border-[color:var(--border-strong)] hover:text-[color:var(--text)]"
                       }`}
                     >
                       #{tag}
@@ -354,7 +349,6 @@ export function DiaryEditor({
 
           <div className="flex flex-wrap items-center gap-4 border-t border-[color:var(--border)] pt-3 text-[11px] text-[color:var(--muted)]">
             <span className="inline-flex items-center gap-1.5">
-              <Sparkles size={11} className="text-[color:var(--accent)]" />
               自动统计 · {chars} 字 · 约 {minutes} 分钟
             </span>
             {mode === "edit" && entry ? (
@@ -370,12 +364,11 @@ export function DiaryEditor({
         {/* 右侧：自动预览与属性 */}
         <aside className="flex flex-col gap-5">
           <section className="card p-5">
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-[color:var(--muted)]">
-              <Sparkles size={12} className="text-[color:var(--accent)]" />
+            <div className="pageMeta">
               自动预览
             </div>
             <div className="mt-4 flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[color:color-mix(in_srgb,var(--accent)_30%,var(--border))] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_30%,transparent),color-mix(in_srgb,var(--accent-strong)_12%,transparent))] text-lg">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[color:var(--border)] bg-[color:var(--surface)] text-base">
                 {moodInfo?.emoji ?? "🪶"}
               </div>
               <div className="min-w-0 flex-1">
@@ -397,7 +390,7 @@ export function DiaryEditor({
                     {tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-full border border-[color:var(--border)] px-2 py-0.5 text-[10px] font-mono text-[color:var(--muted)]"
+                        className="tag"
                       >
                         #{tag}
                       </span>
@@ -419,10 +412,10 @@ export function DiaryEditor({
                   type="button"
                   onClick={() => setMood(mood === m.value ? "" : m.value)}
                   disabled={isSaving}
-                  className={`rounded-full px-2.5 py-1.5 text-xs transition-all ${
+                  className={`tag transition-colors ${
                     mood === m.value
-                      ? "border border-[color:var(--accent)] bg-[color:color-mix(in_srgb,var(--accent)_18%,transparent)] text-[color:var(--accent)]"
-                      : "border border-[color:var(--border)] text-[color:var(--muted)] hover:border-[color:var(--accent)]"
+                      ? "border-[color:var(--accent)] text-[color:var(--accent)]"
+                      : "hover:border-[color:var(--border-strong)] hover:text-[color:var(--text)]"
                   }`}
                 >
                   {m.emoji} {m.label}
@@ -440,10 +433,10 @@ export function DiaryEditor({
                   type="button"
                   onClick={() => setWeather(weather === w.value ? "" : w.value)}
                   disabled={isSaving}
-                  className={`rounded-full px-2.5 py-1.5 text-xs transition-all ${
+                  className={`tag transition-colors ${
                     weather === w.value
-                      ? "border border-[color:var(--accent)] bg-[color:color-mix(in_srgb,var(--accent)_18%,transparent)] text-[color:var(--accent)]"
-                      : "border border-[color:var(--border)] text-[color:var(--muted)] hover:border-[color:var(--accent)]"
+                      ? "border-[color:var(--accent)] text-[color:var(--accent)]"
+                      : "hover:border-[color:var(--border-strong)] hover:text-[color:var(--text)]"
                   }`}
                 >
                   {w.emoji} {w.label}
@@ -470,12 +463,12 @@ export function DiaryEditor({
                       width={120}
                       height={120}
                       unoptimized
-                      className="h-20 w-full cursor-pointer rounded-xl border border-[color:var(--border)] object-cover transition-opacity hover:opacity-80"
+                      className="h-20 w-full cursor-pointer rounded-[4px] border border-[color:var(--border)] object-cover transition-opacity hover:opacity-80"
                       onClick={() => setLightboxUrl(url)}
                     />
                     <button
                       type="button"
-                      className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100"
+                      className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-[3px] bg-[color:var(--danger)] text-[11px] text-[color:var(--bg)] opacity-0 transition-opacity group-hover:opacity-100"
                       onClick={() => removePhoto(i)}
                       disabled={isSaving}
                       aria-label="移除照片"
@@ -509,7 +502,7 @@ export function DiaryEditor({
               )}
               {isUploading ? "上传中" : "添加照片"}
             </button>
-            <div className="mt-2 text-[10px] text-[color:var(--muted)]">
+            <div className="mt-2 text-[10.5px] text-[color:var(--faint)]">
               每张 ≤ 5MB，最多 {MAX_PHOTOS} 张。
             </div>
           </section>
@@ -518,7 +511,7 @@ export function DiaryEditor({
 
       {lightboxUrl ? (
         <div
-          className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-black/85 p-8 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-black/85 p-8"
           onClick={() => setLightboxUrl(null)}
         >
           <Image
@@ -527,11 +520,11 @@ export function DiaryEditor({
             width={1400}
             height={1400}
             unoptimized
-            className="max-h-full max-w-full rounded-lg object-contain"
+            className="max-h-full max-w-full rounded-[4px] object-contain"
           />
           <button
             type="button"
-            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-xl text-white transition-colors hover:bg-white/30"
+            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-[4px] border border-white/20 bg-black/40 text-lg text-white transition-colors hover:bg-black/60"
             onClick={() => setLightboxUrl(null)}
             aria-label="关闭预览"
           >

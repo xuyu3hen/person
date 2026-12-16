@@ -204,24 +204,24 @@ export function BodyShapeTab() {
   return (
     <div className="card p-6 flex flex-col gap-6">
       {/* Header & Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[color:var(--border)] pb-4">
-        <div className="text-lg font-semibold tracking-tight">体型记录 (本地隐私存储)</div>
-        <div className="flex bg-[color:var(--panel)] p-1 rounded-lg border border-[color:var(--border)]">
+      <div className="flex flex-col justify-between gap-4 border-b border-[color:var(--border)] pb-3 sm:flex-row sm:items-center">
+        <div className="text-[13px] font-semibold tracking-tight">体型记录 (本地隐私存储)</div>
+        <div className="seg">
           <button
             onClick={() => setView("timeline")}
-            className={`px-4 py-1.5 text-sm rounded-md transition-colors ${view === "timeline" ? "bg-[color:var(--accent)] text-white" : "hover:bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] text-[color:var(--muted)]"}`}
+            className={`segItem ${view === "timeline" ? "segItemActive" : ""}`}
           >
             时间轴
           </button>
           <button
             onClick={() => setView("upload")}
-            className={`px-4 py-1.5 text-sm rounded-md transition-colors ${view === "upload" ? "bg-[color:var(--accent)] text-white" : "hover:bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] text-[color:var(--muted)]"}`}
+            className={`segItem ${view === "upload" ? "segItemActive" : ""}`}
           >
             新增记录
           </button>
           <button
             onClick={() => setView("compare")}
-            className={`px-4 py-1.5 text-sm rounded-md transition-colors ${view === "compare" ? "bg-[color:var(--accent)] text-white" : "hover:bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] text-[color:var(--muted)]"}`}
+            className={`segItem ${view === "compare" ? "segItemActive" : ""}`}
           >
             对比分析
           </button>
@@ -232,38 +232,38 @@ export function BodyShapeTab() {
       {view === "upload" && (
         <div className="flex flex-col gap-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium">记录日期</label>
+            <div className="field">
+              <label className="label">记录日期</label>
               <input
                 type="date"
                 max={format(new Date(), "yyyy-MM-dd")}
-                className="rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3"
+                className="input"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium">上传照片 ({photos.length}/{MAX_PHOTOS})</label>
+            <div className="field">
+              <label className="label">上传照片 ({photos.length}/{MAX_PHOTOS})</label>
               <input
                 type="file"
                 multiple
                 accept="image/jpeg, image/png, image/webp"
                 onChange={handleFileChange}
-                className="rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-2 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[color:var(--accent)] file:text-white hover:file:bg-opacity-80"
+                className="rounded-[6px] border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-2 file:mr-4 file:py-1 file:px-4 file:rounded-[4px] file:border-0 file:text-sm file:font-semibold file:bg-[color:var(--accent)] file:text-white hover:file:bg-opacity-80"
               />
-              <span className="text-xs text-[color:var(--muted)]">单张最大5MB，上传后自动添加日期水印</span>
+              <span className="hint">单张最大5MB，上传后自动添加日期水印</span>
             </div>
           </div>
 
           {photos.length > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
               {photos.map((src, idx) => (
-                <div key={idx} className="relative aspect-[3/4] rounded-lg overflow-hidden border border-[color:var(--border)] group">
+                <div key={idx} className="relative aspect-[3/4] rounded-[4px] overflow-hidden border border-[color:var(--border)] group">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={src} alt={`Preview ${idx}`} className="w-full h-full object-cover" />
                   <button
                     onClick={() => removePhoto(idx)}
-                    className="absolute top-2 right-2 bg-black/60 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="absolute top-2 right-2 bg-black/60 text-white rounded-[4px] w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                     title="删除照片"
                   >
                     &times;
@@ -273,10 +273,10 @@ export function BodyShapeTab() {
             </div>
           )}
 
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium">变化描述 ({description.length}/500)</label>
+          <div className="field">
+            <label className="label">变化描述 ({description.length}/500)</label>
             <textarea
-              className="rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 min-h-[120px]"
+              className="textarea"
               placeholder="记录一下近期的饮食、训练情况或体型变化..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -284,7 +284,7 @@ export function BodyShapeTab() {
             />
           </div>
 
-          {uploadError && <div className="text-red-500 text-sm">{uploadError}</div>}
+          {uploadError && <div className="text-[color:var(--danger)] text-sm">{uploadError}</div>}
 
           <button
             className="button buttonPrimary self-start px-8"
@@ -300,21 +300,21 @@ export function BodyShapeTab() {
       {view === "timeline" && (
         <div className="flex flex-col gap-8">
           {records.length === 0 ? (
-            <div className="text-center text-[color:var(--muted)] py-10">暂无体型记录，快去上传第一天的变化吧！</div>
+            <div className="empty">暂无体型记录，快去上传第一天的变化吧！</div>
           ) : (
             records.map((record) => (
-              <div key={record.id} className="flex flex-col gap-3 border border-[color:var(--border)] rounded-2xl p-5 bg-[color:color-mix(in_srgb,var(--panel)_30%,transparent)]">
+              <div key={record.id} className="flex flex-col gap-3 border border-[color:var(--border)] rounded-[6px] p-5 bg-[color:var(--panel)]">
                 <div className="flex items-center justify-between">
-                  <div className="font-semibold text-lg tracking-tight">{record.date}</div>
-                  <button className="text-xs text-red-500 hover:underline" onClick={() => handleDelete(record.id)}>删除</button>
+                  <div className="text-[13px] font-semibold tracking-tight">{record.date}</div>
+                  <button className="text-[11.5px] text-[color:var(--danger)] hover:underline" onClick={() => handleDelete(record.id)}>删除</button>
                 </div>
                 {record.description && (
-                  <p className="text-sm text-[color:var(--text)] whitespace-pre-wrap">{record.description}</p>
+                  <p className="whitespace-pre-wrap text-[13px] text-[color:var(--text)]">{record.description}</p>
                 )}
                 {/* Horizontal scrollable photos */}
                 <div className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory hide-scrollbar">
                   {record.photos.map((src, i) => (
-                    <div key={i} className="flex-none w-[200px] sm:w-[240px] aspect-[3/4] rounded-xl overflow-hidden snap-center border border-[color:var(--border)]">
+                    <div key={i} className="flex-none w-[200px] sm:w-[240px] aspect-[3/4] rounded-[6px] overflow-hidden snap-center border border-[color:var(--border)]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={src} alt={`${record.date}-${i}`} className="w-full h-full object-cover" loading="lazy" />
                     </div>
@@ -330,10 +330,10 @@ export function BodyShapeTab() {
       {view === "compare" && (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col sm:flex-row gap-4 items-end">
-            <div className="flex flex-col gap-2 flex-1">
-              <label className="text-sm font-medium">对比基准 (Before)</label>
+            <div className="field flex-1">
+              <label className="label">对比基准 (Before)</label>
               <select
-                className="rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-2"
+                className="input"
                 value={compareId1}
                 onChange={(e) => setCompareId1(e.target.value)}
               >
@@ -341,10 +341,10 @@ export function BodyShapeTab() {
                 {records.map(r => <option key={r.id} value={r.id}>{r.date}</option>)}
               </select>
             </div>
-            <div className="flex flex-col gap-2 flex-1">
-              <label className="text-sm font-medium">对比对象 (After)</label>
+            <div className="field flex-1">
+              <label className="label">对比对象 (After)</label>
               <select
-                className="rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-2"
+                className="input"
                 value={compareId2}
                 onChange={(e) => setCompareId2(e.target.value)}
               >
@@ -358,21 +358,21 @@ export function BodyShapeTab() {
           </div>
 
           {rec1 && rec2 ? (
-            <div ref={compareRef} className="bg-[color:var(--bg)] p-4 rounded-2xl border border-[color:var(--border)] flex flex-col gap-6">
-              <div className="text-center font-bold text-xl tracking-tight pb-2 border-b border-[color:var(--border)]">
+            <div ref={compareRef} className="bg-[color:var(--bg)] p-4 rounded-[6px] border border-[color:var(--border)] flex flex-col gap-6">
+              <div className="border-b border-[color:var(--border)] pb-2 text-center text-[13px] font-semibold tracking-tight">
                 体型变化对比 ({rec1.date} VS {rec2.date})
               </div>
               
               <div className="grid grid-cols-2 gap-4">
                 {/* Before */}
                 <div className="flex flex-col gap-3">
-                  <div className="font-semibold text-center">{rec1.date} (Before)</div>
-                  <div className="aspect-[3/4] rounded-xl overflow-hidden border border-[color:var(--border)] bg-[color:var(--panel)]">
+                  <div className="text-center text-[12px] font-medium">{rec1.date} (Before)</div>
+                  <div className="aspect-[3/4] rounded-[6px] overflow-hidden border border-[color:var(--border)] bg-[color:var(--panel)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={rec1.photos[0]} className="w-full h-full object-cover" alt="Before" />
                   </div>
                   {rec1.description && (
-                    <div className="text-xs text-[color:var(--muted)] p-3 bg-[color:var(--panel)] rounded-lg">
+                    <div className="rounded-[4px] bg-[color:var(--surface)] p-3 text-[11.5px] leading-6 text-[color:var(--muted)]">
                       {rec1.description}
                     </div>
                   )}
@@ -380,13 +380,13 @@ export function BodyShapeTab() {
 
                 {/* After */}
                 <div className="flex flex-col gap-3">
-                  <div className="font-semibold text-center">{rec2.date} (After)</div>
-                  <div className="aspect-[3/4] rounded-xl overflow-hidden border border-[color:var(--border)] bg-[color:var(--panel)]">
+                  <div className="text-center text-[12px] font-medium">{rec2.date} (After)</div>
+                  <div className="aspect-[3/4] rounded-[6px] overflow-hidden border border-[color:var(--border)] bg-[color:var(--panel)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={rec2.photos[0]} className="w-full h-full object-cover" alt="After" />
                   </div>
                   {rec2.description && (
-                    <div className="text-xs text-[color:var(--muted)] p-3 bg-[color:var(--panel)] rounded-lg">
+                    <div className="rounded-[4px] bg-[color:var(--surface)] p-3 text-[11.5px] leading-6 text-[color:var(--muted)]">
                       {rec2.description}
                     </div>
                   )}
@@ -394,7 +394,7 @@ export function BodyShapeTab() {
               </div>
             </div>
           ) : (
-            <div className="text-center text-[color:var(--muted)] py-10">请选择两组记录进行对比</div>
+            <div className="empty">请选择两组记录进行对比</div>
           )}
         </div>
       )}

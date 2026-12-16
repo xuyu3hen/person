@@ -16,17 +16,14 @@ type JsonEditors = {
   aboutTags: string;
   researchStats: string;
   researchMethodologyTags: string;
-  researchAreas: string;
   projects: string;
   experience: string;
   awards: string;
   talks: string;
 };
 
-const inputClass =
-  "rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm";
-const textareaClass =
-  "min-h-[160px] rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm font-mono leading-6";
+const inputClass = "input";
+const textareaClass = "textarea min-h-[160px] font-mono";
 
 function prettyJson(value: unknown) {
   return JSON.stringify(value, null, 2);
@@ -40,7 +37,6 @@ function buildJsonEditors(content: SiteContent): JsonEditors {
     aboutTags: prettyJson(content.about.tags),
     researchStats: prettyJson(content.researchSection.stats),
     researchMethodologyTags: prettyJson(content.researchSection.methodologyTags),
-    researchAreas: prettyJson(content.researchAreas),
     projects: prettyJson(content.projects),
     experience: prettyJson(content.experience),
     awards: prettyJson(content.awards),
@@ -87,8 +83,8 @@ function Panel({
 }) {
   return (
     <div className="card p-6">
-      <div className="text-base font-semibold tracking-tight">{title}</div>
-      <div className="mt-2 text-sm leading-6 text-[color:var(--muted)]">
+      <div className="text-[15px] font-semibold tracking-[-0.01em]">{title}</div>
+      <div className="mt-1.5 text-[12px] leading-6 text-[color:var(--muted)]">
         {description}
       </div>
       <div className="mt-5 flex flex-col gap-4">{children}</div>
@@ -186,13 +182,12 @@ export function SiteContentTab({ active }: { active: boolean }) {
         },
         researchSection: {
           ...currentDraft.researchSection,
-          stats: parseJsonField("研究统计", currentJsonEditors.researchStats),
+          stats: parseJsonField("技术栈统计", currentJsonEditors.researchStats),
           methodologyTags: parseJsonField(
             "方法论标签",
             currentJsonEditors.researchMethodologyTags
           ),
         },
-        researchAreas: parseJsonField("研究方向", currentJsonEditors.researchAreas),
         projects: parseJsonField("项目列表", currentJsonEditors.projects),
         experience: parseJsonField("履历列表", currentJsonEditors.experience),
         awards: parseJsonField("荣誉列表", currentJsonEditors.awards),
@@ -235,9 +230,9 @@ export function SiteContentTab({ active }: { active: boolean }) {
       <div className="card p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="text-lg font-semibold tracking-tight">站点内容总控</div>
-            <div className="mt-2 max-w-3xl text-sm leading-7 text-[color:var(--muted)]">
-              前台首页的名称、导航、Hero、研究方向、项目、履历、联系方式和页脚统一从这里读取。
+            <div className="text-[15px] font-semibold tracking-[-0.01em]">站点内容总控</div>
+            <div className="mt-1.5 max-w-3xl text-[12px] leading-6 text-[color:var(--muted)]">
+              前台首页的名称、导航、Hero、技术栈、项目、履历、联系方式和页脚统一从这里读取。
               数组类内容使用 JSON 编辑，保存后首页会直接走这份数据。
             </div>
           </div>
@@ -637,27 +632,8 @@ export function SiteContentTab({ active }: { active: boolean }) {
           </Field>
         </Panel>
 
-        <Panel title="研究与项目" description="研究方向、统计条、方法论和项目卡片。">
-          <Field label="研究模块说明">
-            <textarea
-              className={textareaClass}
-              value={draft.researchSection.description}
-              onChange={(e) =>
-                setDraft((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        researchSection: {
-                          ...prev.researchSection,
-                          description: e.target.value,
-                        },
-                      }
-                    : prev
-                )
-              }
-            />
-          </Field>
-          <Field label="研究统计 JSON">
+        <Panel title="技术栈与项目" description="技术栈统计、方法论和项目卡片。">
+          <Field label="技术栈统计 JSON">
             <textarea
               className={textareaClass}
               value={jsonEditors.researchStats}
@@ -715,17 +691,6 @@ export function SiteContentTab({ active }: { active: boolean }) {
                   prev
                     ? { ...prev, researchMethodologyTags: e.target.value }
                     : prev
-                )
-              }
-            />
-          </Field>
-          <Field label="研究方向 JSON">
-            <textarea
-              className={textareaClass}
-              value={jsonEditors.researchAreas}
-              onChange={(e) =>
-                setJsonEditors((prev) =>
-                  prev ? { ...prev, researchAreas: e.target.value } : prev
                 )
               }
             />

@@ -3,7 +3,6 @@ import { isSectionId } from "./sections";
 import type {
   AwardOrTalk,
   Project,
-  ResearchArea,
   SocialLink,
   TimelineItem,
 } from "./site-data";
@@ -43,7 +42,6 @@ export type ResearchStat = {
 };
 
 export type ResearchSectionContent = {
-  description: string;
   stats: ResearchStat[];
   methodologyTitle: string;
   methodologyDescription: string;
@@ -88,7 +86,6 @@ export type SiteContent = {
   hero: HeroContent;
   about: AboutContent;
   researchSection: ResearchSectionContent;
-  researchAreas: ResearchArea[];
   projectsSection: ProjectsSectionContent;
   projects: Project[];
   experienceSection: ExperienceSectionContent;
@@ -153,7 +150,6 @@ export const defaultSiteContent: SiteContent = {
     mbtiLabel: "Architect · 建筑师",
   },
   researchSection: {
-    description: "围绕 AI Agent 应用与业务系统工程化，展示我持续投入的技术方向、工程实践与技术栈。",
     stats: [
       { label: "AI Agent", value: 85 },
       { label: "LLM 应用", value: 80 },
@@ -171,7 +167,6 @@ export const defaultSiteContent: SiteContent = {
       "Automation",
     ],
   },
-  researchAreas: [...site.researchAreas],
   projectsSection: {
     description: "精选项目卡片，包含技术栈与 Repo / Demo 入口。",
     ctaText: "更多项目可在 GitHub 查看。",
@@ -237,23 +232,6 @@ function normalizeSocials(value: unknown): SocialLink[] {
     return {
       label: stringOrFallback(row.label, fallback.label),
       href: stringOrFallback(row.href, fallback.href),
-    };
-  });
-}
-
-function normalizeResearchAreas(value: unknown): ResearchArea[] {
-  if (!Array.isArray(value)) return defaultSiteContent.researchAreas;
-  return value.map((item, index) => {
-    const fallback = defaultSiteContent.researchAreas[index] ?? {
-      title: "",
-      keywords: [],
-      description: "",
-    };
-    const row = isRecord(item) ? item : {};
-    return {
-      title: stringOrFallback(row.title, fallback.title),
-      keywords: stringArrayOrFallback(row.keywords, fallback.keywords),
-      description: stringOrFallback(row.description, fallback.description),
     };
   });
 }
@@ -392,10 +370,6 @@ export function normalizeSiteContent(value: unknown): SiteContent {
       mbtiLabel: stringOrFallback(about.mbtiLabel, defaultSiteContent.about.mbtiLabel),
     },
     researchSection: {
-      description: stringOrFallback(
-        researchSection.description,
-        defaultSiteContent.researchSection.description
-      ),
       stats: normalizeResearchStats(researchSection.stats),
       methodologyTitle: stringOrFallback(
         researchSection.methodologyTitle,
@@ -410,7 +384,6 @@ export function normalizeSiteContent(value: unknown): SiteContent {
         defaultSiteContent.researchSection.methodologyTags
       ),
     },
-    researchAreas: normalizeResearchAreas(row.researchAreas),
     projectsSection: {
       description: stringOrFallback(
         projectsSection.description,

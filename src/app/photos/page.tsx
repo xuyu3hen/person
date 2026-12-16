@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Images } from "lucide-react";
+import { Images } from "lucide-react";
 
+import { Footer } from "@/components/Footer";
+import { TopNav } from "@/components/TopNav";
 import { ensureSchema, getSql } from "@/lib/db";
+import { getSiteContentSafe } from "@/lib/site-content";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +26,8 @@ type AlbumRow = {
 };
 
 export default async function PhotosPage() {
+  const siteContent = (await getSiteContentSafe()).content;
+
   await ensureSchema();
   const sql = getSql();
   const result = await sql`
@@ -62,78 +67,78 @@ export default async function PhotosPage() {
   });
 
   return (
-    <div className="appShell container py-10">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 text-sm text-[color:var(--muted)] transition-colors hover:text-[color:var(--accent)]"
-      >
-        <ArrowLeft size={14} />
-        返回首页
-      </Link>
-
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="sectionEyebrow">Photo Albums</div>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight">相册</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-7 text-[color:var(--muted)]">
-            按相册分组浏览照片，记录旅途、日常与那些值得留存的瞬间。
-          </p>
-        </div>
-        <Link href="/posts" className="button text-xs">
-          浏览文章
-        </Link>
-      </div>
-
-      <div className="mt-8">
-        {albums.length ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {albums.map((album) => (
-              <Link
-                key={album.id}
-                href={`/photos/${album.id}`}
-                className="card group overflow-hidden"
-              >
-                <div className="relative aspect-[4/3] bg-[color:color-mix(in_srgb,var(--panel)_70%,transparent)]">
-                  {album.coverUrl ? (
-                    <Image
-                      src={album.coverUrl}
-                      alt={album.title}
-                      fill
-                      unoptimized
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-[color:var(--muted)]">
-                      <Images size={28} />
-                    </div>
-                  )}
-                  <span className="absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white/90 backdrop-blur">
-                    {album.photoCount} 张
-                  </span>
-                </div>
-                <div className="p-4">
-                  <div className="text-base font-semibold tracking-tight">
-                    {album.title}
-                  </div>
-                  {album.description ? (
-                    <div className="mt-1 line-clamp-2 text-xs leading-6 text-[color:var(--muted)]">
-                      {album.description}
-                    </div>
-                  ) : null}
-                  <div className="mt-2 text-[11px] font-mono text-[color:var(--muted)]">
-                    {album.createdAt.toLocaleDateString()}
-                  </div>
-                </div>
+    <div className="appShell flex min-h-[100svh] flex-col">
+      <TopNav siteContent={siteContent} />
+      <main className="flex-1">
+        <div className="container pb-20">
+          <div className="pageHeader">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="flex flex-col gap-2.5">
+                <div className="pageMeta">Photo Albums</div>
+                <h1 className="pageTitle">相册</h1>
+              </div>
+              <Link href="/posts" className="button">
+                浏览文章
               </Link>
-            ))}
+            </div>
+            <p className="pageLead">
+              按相册分组浏览照片，记录旅途、日常与那些值得留存的瞬间。
+            </p>
           </div>
-        ) : (
-          <div className="panelInset rounded-2xl p-10 text-center text-sm text-[color:var(--muted)]">
-            暂无公开相册
+
+          <div className="mt-8">
+            {albums.length ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {albums.map((album) => (
+                  <Link
+                    key={album.id}
+                    href={`/photos/${album.id}`}
+                    className="card group overflow-hidden transition-colors hover:border-[color:var(--border-strong)]"
+                  >
+                    <div className="relative aspect-[4/3] border-b border-[color:var(--border)] bg-[color:var(--surface)]">
+                      {album.coverUrl ? (
+                        <Image
+                          src={album.coverUrl}
+                          alt={album.title}
+                          fill
+                          unoptimized
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-[color:var(--faint)]">
+                          <Images size={24} />
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-4">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <div className="text-[14.5px] font-medium tracking-[-0.01em]">
+                          {album.title}
+                        </div>
+                        <span className="mono shrink-0">
+                          {album.photoCount} 张
+                        </span>
+                      </div>
+                      {album.description ? (
+                        <div className="mt-1.5 line-clamp-2 text-[12.5px] leading-6 text-[color:var(--muted)]">
+                          {album.description}
+                        </div>
+                      ) : null}
+                      <div className="mt-3 border-t border-[color:var(--border)] pt-2 font-mono text-[10.5px] text-[color:var(--faint)]">
+                        {album.createdAt.toLocaleDateString()}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="empty">暂无公开相册</div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      </main>
+      <Footer siteContent={siteContent} />
     </div>
   );
 }

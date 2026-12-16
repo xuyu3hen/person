@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 
 import { shortVersion } from "@/app/version";
 import type { SiteContent } from "@/lib/site-content";
@@ -14,67 +14,47 @@ export function Footer({ siteContent }: { siteContent: SiteContent }) {
   )?.href;
   const gitee = siteContent.socials.find((x) => x.label === "Gitee")?.href;
 
+  const links = [
+    { label: "知乎", href: zhihu },
+    { label: "B 站", href: bilibili },
+    { label: "Gitee", href: gitee },
+    { label: "Source", href: siteContent.footer.sourceUrl },
+  ].filter((item): item is { label: string; href: string } => Boolean(item.href));
+
   return (
-    <footer className="section border-t border-[color:color-mix(in_srgb,var(--border)_72%,transparent)]">
+    <footer className="border-t border-[color:var(--border)]">
       <div className="container py-10">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div>
-            <div className="text-[13.5px] font-semibold tracking-tight">
+            <div className="text-[13px] font-semibold tracking-tight">
               {siteContent.profile.name}
             </div>
             <div className="mt-1.5 max-w-md text-[12.5px] leading-6 text-[color:var(--muted)]">
               {siteContent.footer.description}
             </div>
-            <div className="mt-3 text-[10.5px] uppercase tracking-[0.16em] text-[color:var(--muted)]">
+            <div className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[color:var(--faint)]">
               © {YEAR} · 最后更新 {BUILD_DATE} · 版本 {ver}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {zhihu ? (
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px]">
+            {links.map((item) => (
               <a
-                className="button"
-                href={zhihu}
+                key={item.label}
+                className="text-[color:var(--muted)] underline-offset-4 transition-colors hover:text-[color:var(--text)] hover:underline"
+                href={item.href}
                 target="_blank"
                 rel="noreferrer"
               >
-                <ArrowUpRight size={14} />
-                <span>知乎</span>
+                {item.label}
               </a>
-            ) : null}
-            {bilibili ? (
-              <a
-                className="button"
-                href={bilibili}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <ArrowUpRight size={14} />
-                <span>B 站</span>
-              </a>
-            ) : null}
-            {gitee ? (
-              <a
-                className="button"
-                href={gitee}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <ArrowUpRight size={14} />
-                <span>Gitee</span>
-              </a>
-            ) : null}
+            ))}
             <a
-              className="button"
-              href={siteContent.footer.sourceUrl}
-              target="_blank"
-              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-[color:var(--muted)] underline-offset-4 transition-colors hover:text-[color:var(--text)] hover:underline"
+              href="#home"
             >
-              <span>Source</span>
-            </a>
-            <a className="button" href="#home">
-              <ArrowUp size={14} />
-              <span>回到顶部</span>
+              <ArrowUp size={13} />
+              回到顶部
             </a>
           </div>
         </div>

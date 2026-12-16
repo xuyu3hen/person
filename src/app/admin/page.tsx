@@ -35,7 +35,6 @@ import {
   NotebookPen,
   RefreshCw,
   ScrollText,
-  Sparkles,
 } from "lucide-react";
 
 type NoteVisibility = "private" | "public";
@@ -568,41 +567,54 @@ export default function AdminPage() {
   if (checking) {
     return (
       <div className="appShell container py-16">
-        <div className="card p-6">加载中…</div>
+        <div className="card p-6 text-[13px] text-[color:var(--muted)]">加载中…</div>
       </div>
     );
   }
 
   if (!authed) {
     return (
-      <div className="appShell container py-20">
-        <div className="mx-auto max-w-2xl">
-          <div className="flex items-center justify-between gap-3"><div className="sectionEyebrow">Private Console</div><Link href="/" className="inline-flex items-center gap-1 text-xs text-[color:var(--accent)]"><ArrowLeft size={13} />返回前台</Link></div>
-          <div className="card mt-4 p-8">
-          <div className="text-2xl font-semibold tracking-tight">日记后台</div>
-          <div className="mt-3 max-w-xl text-sm leading-7 text-[color:var(--muted)]">
-            请输入后台密码（环境变量 `ADMIN_PASSWORD`）。
+      <div className="appShell flex min-h-screen items-center justify-center px-5 py-16">
+        <div className="w-full max-w-sm">
+          <div className="flex items-center justify-between">
+            <div className="pageMeta">Private Console</div>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 text-[11.5px] text-[color:var(--muted)] transition-colors hover:text-[color:var(--text)]"
+            >
+              <ArrowLeft size={12} />
+              返回前台
+            </Link>
           </div>
-          <div className="mt-6 flex gap-3">
-            <input
-              className="panelInset flex-1 rounded-full px-4 py-3"
-              type="password"
-              value={loginPassword}
-              onChange={(e) => setLoginPassword(e.target.value)}
-              placeholder="后台密码"
-              onKeyDown={(e) => {
-                if (e.key === "Enter") onLogin();
-              }}
-            />
-            <button className="button buttonPrimary" onClick={onLogin}>
-              登录
-            </button>
-          </div>
-          {status ? (
-            <div className="mt-4 text-sm text-[color:var(--muted)]">
-              {status}
+          <div className="card mt-4 p-7">
+            <h1 className="text-[19px] font-semibold tracking-[-0.02em]">日记后台</h1>
+            <p className="mt-2 text-[12.5px] leading-6 text-[color:var(--muted)]">
+              请输入后台密码（环境变量 `ADMIN_PASSWORD`）。
+            </p>
+            <div className="mt-6 flex flex-col gap-3">
+              <label className="label" htmlFor="admin-password">
+                后台密码
+              </label>
+              <input
+                id="admin-password"
+                className="input"
+                type="password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="后台密码"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") onLogin();
+                }}
+              />
+              <button className="button buttonPrimary w-full" onClick={onLogin}>
+                登录
+              </button>
             </div>
-          ) : null}
+            {status ? (
+              <div className="mt-4 text-[12px] text-[color:var(--muted)]">
+                {status}
+              </div>
+            ) : null}
           </div>
         </div>
       </div>
@@ -648,43 +660,38 @@ export default function AdminPage() {
   ];
 
   return (
-    <div className="appShell flex min-h-screen bg-[color:var(--bg)]">
+    <div className="appShell min-h-screen lg:flex">
       {/* Left Sidebar */}
-      <aside className="fixed left-3 top-3 bottom-3 z-20 flex w-[248px] flex-col gap-4 overflow-y-auto rounded-[28px] border border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--panel-strong)_94%,transparent)] p-5 shadow-[0_28px_80px_rgba(2,6,23,0.34)] backdrop-blur-xl">
-        <div className="flex items-center justify-between mb-2">
+      <aside className="z-20 flex flex-col gap-5 border-b border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-5 lg:fixed lg:inset-y-0 lg:left-0 lg:w-[220px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+        <div className="flex items-baseline justify-between">
           <div>
-            <div className="text-[11px] uppercase tracking-[0.22em] text-[color:var(--muted)]">Workspace</div>
-            <div className="mt-1 flex items-center gap-2 text-base font-semibold tracking-tight">
-              <LayoutDashboard size={16} className="text-[color:var(--accent)]" />
+            <div className="pageMeta">Workspace</div>
+            <div className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold tracking-tight">
+              <LayoutDashboard size={14} className="text-[color:var(--muted)]" />
               <span>控制台</span>
             </div>
           </div>
-          <div className="rounded-full border border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)] px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] text-[color:var(--muted)]">
-            Solo OS
-          </div>
+          <span className="mono">Solo OS</span>
         </div>
-        <div className="flex flex-col gap-4">
+        <nav className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:flex lg:flex-col lg:gap-5">
           {navGroups.map((group) => (
-            <div key={group.title} className="flex flex-col gap-2">
-              <div className="px-2 text-[11px] uppercase tracking-[0.18em] text-[color:var(--muted)]">
+            <div key={group.title} className="flex flex-col gap-1">
+              <div className="px-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--faint)]">
                 {group.title}
               </div>
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const active = !item.href && tab === item.id;
-                  const className = `flex items-center justify-between rounded-2xl px-4 py-3 text-left transition-all ${
+                  const className = `flex items-center gap-2.5 border-l-2 py-1.5 pl-2.5 pr-2 text-left text-[12.5px] transition-colors ${
                     active
-                      ? "bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_28%,transparent),color-mix(in_srgb,var(--accent-strong)_16%,transparent))] text-[color:var(--text)] shadow-[0_14px_34px_color-mix(in_srgb,var(--accent)_12%,transparent)]"
-                      : "hover:bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)] text-[color:var(--muted)]"
+                      ? "border-[color:var(--accent)] bg-[color:var(--surface)] text-[color:var(--text)]"
+                      : "border-transparent text-[color:var(--muted)] hover:bg-[color:var(--surface)] hover:text-[color:var(--text)]"
                   }`;
                   const inner = (
                     <>
-                      <div className="flex items-center gap-3">
-                        <Icon size={16} className={active ? "text-[color:var(--accent)]" : ""} />
-                        <span className="text-sm">{item.label}</span>
-                      </div>
-                      {active ? <Sparkles size={14} className="text-[color:var(--accent)]" /> : null}
+                      <Icon size={15} />
+                      <span>{item.label}</span>
                     </>
                   );
 
@@ -709,24 +716,24 @@ export default function AdminPage() {
               </div>
             </div>
           ))}
-        </div>
-        <div className="panelInset mt-auto rounded-[22px] p-4 flex flex-col gap-3">
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-[color:var(--muted)]">
-            <FileStack size={13} />
+        </nav>
+        <div className="mt-auto flex flex-col gap-2 border-t border-[color:var(--border)] pt-4">
+          <div className="pageMeta flex items-center gap-1.5">
+            <FileStack size={12} />
             System Status
           </div>
-          <div className="text-sm text-[color:var(--muted)] min-h-[40px]">
+          <div className="min-h-[32px] text-[11.5px] leading-5 text-[color:var(--muted)]">
             {status}
           </div>
           <button className="button w-full" onClick={refreshAll}>
-            <RefreshCw size={14} />
+            <RefreshCw size={13} />
             同步数据
           </button>
           <Link
             href="/"
-            className="button w-full flex items-center justify-center gap-2"
+            className="button flex w-full items-center justify-center gap-1.5"
           >
-            <ArrowLeft size={14} />
+            <ArrowLeft size={13} />
             返回前台
           </Link>
           <button className="button w-full" onClick={onLogout}>
@@ -736,101 +743,105 @@ export default function AdminPage() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 ml-[268px] max-w-[1320px] p-7">
-        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <div className="sectionEyebrow">Private Command Deck</div>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight">Solo Builder Console</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-[color:var(--muted)]">
-              在一个界面里管理你的记录、计划、知识资产和日常节奏，把生活系统像产品一样持续迭代。
-            </p>
-          </div>
-          <div className="panelInset flex items-center gap-3 rounded-[22px] px-4 py-4 text-sm text-[color:var(--muted)]">
-            <Sparkles size={16} className="text-[color:var(--accent)]" />
-            <span>当前模块：{navGroups.flatMap((group) => group.items).find((item) => item.id === tab)?.label ?? "控制台"}</span>
-          </div>
-        </div>
-
-        <div className="mb-8 card p-5">
-          <div className="flex flex-wrap items-end justify-between gap-2">
+      <main className="min-w-0 flex-1 px-5 pb-16 pt-7 sm:px-7 lg:ml-[220px] lg:px-10">
+        <div className="mx-auto max-w-[1100px]">
+          <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <div className="text-base font-semibold tracking-tight">最近内容</div>
-              <div className="mt-1 text-xs text-[color:var(--muted)]">
-                按时间倒序展示你填写的笔记、日记、体重记录与文档。
-              </div>
+              <div className="pageMeta">Private Command Deck</div>
+              <h1 className="mt-2 text-[24px] font-semibold tracking-[-0.02em]">
+                Solo Builder Console
+              </h1>
+              <p className="mt-2 max-w-2xl text-[12.5px] leading-6 text-[color:var(--muted)]">
+                在一个界面里管理你的记录、计划、知识资产和日常节奏，把生活系统像产品一样持续迭代。
+              </p>
             </div>
-            <div className="text-xs text-[color:var(--muted)]">
-              共 {recentEntries.length} 条
+            <div className="mono shrink-0">
+              当前模块：
+              {navGroups
+                .flatMap((group) => group.items)
+                .find((item) => item.id === tab)?.label ?? "控制台"}
             </div>
           </div>
 
-          <div className="mt-4 flex flex-col">
-            {recentEntries.length ? (
-              recentEntries.map((item) => {
-                const content = (
-                  <>
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="shrink-0 rounded-full border border-[color:var(--border)] px-2.5 py-0.5 text-[11px] text-[color:var(--muted)]">
-                        {item.kind}
-                      </span>
-                      <span className="truncate text-sm font-medium">
-                        {item.title || "未命名"}
-                      </span>
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-[3.6rem] text-xs text-[color:var(--muted)]">
-                      <span>{item.meta}</span>
-                      <span>
-                        {new Date(item.timestamp).toLocaleString("zh-CN", {
-                          month: "2-digit",
-                          day: "2-digit",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                    </div>
-                  </>
-                );
-
-                const rowClass =
-                  "flex flex-col gap-1 border-t border-[color:var(--border)] py-3 text-left first:border-t-0 first:pt-0 hover:text-[color:var(--accent)]";
-
-                return item.href ? (
-                  <Link key={item.id} href={item.href} className={rowClass}>
-                    {content}
-                  </Link>
-                ) : (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={rowClass}
-                    onClick={() => item.tab && setTab(item.tab)}
-                  >
-                    {content}
-                  </button>
-                );
-              })
-            ) : (
-              <div className="text-sm text-[color:var(--muted)]">
-                还没有填写内容。
+          <div className="card mb-7 p-5">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <div className="text-[13px] font-semibold tracking-tight">最近内容</div>
+                <div className="mt-1 text-[11.5px] text-[color:var(--muted)]">
+                  按时间倒序展示你填写的笔记、日记、体重记录与文档。
+                </div>
               </div>
-            )}
+              <div className="mono">
+                共 {recentEntries.length} 条
+                {recentEntries.length > 6 ? " · 显示最近 6 条" : ""}
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-col">
+              {recentEntries.length ? (
+                recentEntries.slice(0, 6).map((item) => {
+                  const content = (
+                    <>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="badge shrink-0">{item.kind}</span>
+                        <span className="truncate text-[13px] font-medium">
+                          {item.title || "未命名"}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[color:var(--muted)]">
+                        <span>{item.meta}</span>
+                        <span>
+                          {new Date(item.timestamp).toLocaleString("zh-CN", {
+                            month: "2-digit",
+                            day: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </div>
+                    </>
+                  );
+
+                  const rowClass =
+                    "flex flex-col gap-1 border-t border-[color:var(--border)] py-3 text-left first:border-t-0 first:pt-0 transition-colors hover:bg-[color:var(--surface)]";
+
+                  return item.href ? (
+                    <Link key={item.id} href={item.href} className={rowClass}>
+                      {content}
+                    </Link>
+                  ) : (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={rowClass}
+                      onClick={() => item.tab && setTab(item.tab)}
+                    >
+                      {content}
+                    </button>
+                  );
+                })
+              ) : (
+                <div className="py-4 text-center text-[12px] text-[color:var(--muted)]">
+                  还没有填写内容。
+                </div>
+              )}
+            </div>
           </div>
-        </div>
 
         {tab === "notes" && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.5fr]">
-            <div className="card p-5 flex flex-col gap-4">
+            <div className="card flex flex-col gap-4 p-5">
               <div className="flex items-center justify-between">
-                <div className="text-base font-semibold tracking-tight">笔记列表</div>
-                <div className="flex items-center gap-2">
+                <div className="text-[13px] font-semibold tracking-tight">笔记列表</div>
+                <div className="seg">
                   <button
-                    className={`text-xs px-2 py-1 rounded ${noteView === "list" ? "bg-[color:var(--accent)] text-white" : "bg-[color:var(--panel)]"}`}
+                    className={`segItem ${noteView === "list" ? "segItemActive" : ""}`}
                     onClick={() => setNoteView("list")}
                   >
                     列表
                   </button>
                   <button
-                    className={`text-xs px-2 py-1 rounded ${noteView === "calendar" ? "bg-[color:var(--accent)] text-white" : "bg-[color:var(--panel)]"}`}
+                    className={`segItem ${noteView === "calendar" ? "segItemActive" : ""}`}
                     onClick={() => setNoteView("calendar")}
                   >
                     日历
@@ -841,17 +852,17 @@ export default function AdminPage() {
               {noteView === "list" ? (
                 <>
                   <input
-                    className="rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-2 text-sm"
+                    className="input"
                     placeholder="搜索笔记 (标题/内容/标签)..."
                     value={noteSearch}
                     onChange={(e) => setNoteSearch(e.target.value)}
                   />
-                  <div className="flex flex-col gap-2 max-h-[70vh] overflow-y-auto pr-2 no-scrollbar">
+                  <div className="no-scrollbar flex max-h-[70vh] flex-col gap-2 overflow-y-auto pr-1">
                     {filteredNotes.length ? (
                       filteredNotes.map((n) => (
                         <div
                           key={n.id}
-                          className={`card p-4 cursor-pointer border ${viewingId === n.id || editingId === n.id ? "border-[color:var(--accent)]" : "border-transparent"}`}
+                          className={`cursor-pointer rounded-[6px] border bg-[color:var(--panel)] p-4 transition-colors hover:border-[color:var(--border-strong)] ${viewingId === n.id || editingId === n.id ? "border-[color:var(--accent)]" : "border-[color:var(--border)]"}`}
                           role="button"
                           tabIndex={0}
                           onClick={() => {
@@ -868,26 +879,23 @@ export default function AdminPage() {
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div>
-                              <div className="text-sm font-semibold tracking-tight">
+                              <div className="text-[13px] font-medium tracking-tight">
                                 {n.title}
                               </div>
-                              <div className="mt-1 text-xs text-[color:var(--muted)]">
+                              <div className="mt-1 font-mono text-[10.5px] text-[color:var(--muted)]">
                                 {n.visibility} · {new Date(n.createdAt).toLocaleString()}
                               </div>
                               {n.tags.length ? (
-                                <div className="mt-2 flex flex-wrap gap-2">
+                                <div className="mt-2 flex flex-wrap gap-1.5">
                                   {n.tags.map((t) => (
-                                    <span
-                                      key={t}
-                                      className="rounded-full border border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--panel)_70%,transparent)] px-3 py-1 text-xs font-mono text-[color:var(--muted)]"
-                                    >
+                                    <span key={t} className="tag">
                                       {t}
                                     </span>
                                   ))}
                                 </div>
                               ) : null}
                             </div>
-                            <div className="flex flex-col gap-2 whitespace-nowrap">
+                            <div className="flex flex-col gap-1.5 whitespace-nowrap">
                               <button
                                 className="button"
                                 onClick={(e) => {
@@ -899,7 +907,7 @@ export default function AdminPage() {
                                 编辑
                               </button>
                               <button
-                                className="button"
+                                className="button buttonDanger"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   deleteNote(n.id);
@@ -912,37 +920,37 @@ export default function AdminPage() {
                         </div>
                       ))
                     ) : (
-                      <div className="text-sm text-[color:var(--muted)]">暂无笔记</div>
+                      <div className="empty">暂无笔记</div>
                     )}
                   </div>
                 </>
               ) : (
-                <div className="flex flex-col flex-1 h-[75vh] min-h-[700px] overflow-hidden mt-4">
-                  <div className="flex items-center justify-between mb-6">
+                <div className="mt-2 flex h-[75vh] min-h-[700px] flex-1 flex-col overflow-hidden">
+                  <div className="mb-5 flex items-center justify-between">
                     <button
-                      className="button px-3 py-1"
+                      className="button"
                       onClick={() => setCalendarMonth((m) => subMonths(m, 1))}
                     >
                       &lt; 上一月
                     </button>
-                    <div className="text-lg font-bold tracking-tight text-center">
+                    <div className="text-[13.5px] font-medium tracking-tight">
                       {format(calendarMonth, "yyyy年 MM月")}
                     </div>
                     <button
-                      className="button px-3 py-1"
+                      className="button"
                       onClick={() => setCalendarMonth((m) => addMonths(m, 1))}
                     >
                       下一月 &gt;
                     </button>
                   </div>
       
-                  <div className="grid grid-cols-7 gap-3 text-center text-sm font-semibold text-[color:var(--muted)] mb-3">
+                  <div className="mb-2 grid grid-cols-7 gap-2 text-center font-mono text-[10.5px] uppercase tracking-[0.1em] text-[color:var(--faint)]">
                     {["周日", "周一", "周二", "周三", "周四", "周五", "周六"].map((d) => (
-                      <div key={d} className="py-2 bg-[color:color-mix(in_srgb,var(--panel)_30%,transparent)] rounded-lg">{d}</div>
+                      <div key={d} className="py-2">{d}</div>
                     ))}
                   </div>
       
-                  <div className="grid grid-cols-7 gap-3 flex-1 auto-rows-fr overflow-y-auto no-scrollbar pb-4">
+                  <div className="no-scrollbar grid flex-1 auto-rows-fr grid-cols-7 gap-2 overflow-y-auto pb-4">
                     {calendarDays.map((day) => {
                       const dStr = format(day, "yyyy-MM-dd");
                       const dayNotes = notesByDate[dStr] || [];
@@ -952,11 +960,11 @@ export default function AdminPage() {
                       return (
                         <div
                           key={dStr}
-                          className={`border rounded-2xl p-3 flex flex-col overflow-hidden cursor-pointer transition-all min-h-[120px] ${
+                          className={`flex min-h-[112px] cursor-pointer flex-col overflow-hidden rounded-[6px] border p-2.5 transition-colors ${
                             isCurMonth
-                              ? "border-[color:var(--border)] bg-[color:var(--panel)] hover:bg-[color:color-mix(in_srgb,var(--panel)_80%,transparent)] hover:shadow-md hover:-translate-y-0.5"
-                              : "border-transparent opacity-40 bg-[color:color-mix(in_srgb,var(--panel)_30%,transparent)]"
-                          } ${isTodayDay ? "ring-2 ring-[color:var(--accent)] bg-[color:color-mix(in_srgb,var(--accent)_5%,var(--panel))]" : ""}`}
+                              ? "border-[color:var(--border)] bg-[color:var(--panel)] hover:border-[color:var(--border-strong)]"
+                              : "border-transparent opacity-40"
+                          } ${isTodayDay ? "border-[color:var(--accent)]" : ""}`}
                           onClick={() => {
                             const now = new Date();
                             day.setHours(now.getHours(), now.getMinutes());
@@ -970,17 +978,17 @@ export default function AdminPage() {
                           }}
                         >
                           <div
-                            className={`text-right text-base mb-2 ${
-                              isTodayDay ? "text-[color:var(--accent)] font-bold" : "text-[color:var(--muted)] font-medium"
+                            className={`mb-2 text-right font-mono text-[11px] ${
+                              isTodayDay ? "text-[color:var(--accent)]" : "text-[color:var(--muted)]"
                             }`}
                           >
                             {format(day, "d")}
                           </div>
-                          <div className="flex flex-col gap-2 overflow-y-auto no-scrollbar">
+                          <div className="no-scrollbar flex flex-col gap-1 overflow-y-auto">
                             {dayNotes.map((n) => (
                               <div
                                 key={n.id}
-                                className="text-sm font-medium truncate rounded-lg bg-[color:color-mix(in_srgb,var(--accent)_15%,transparent)] hover:bg-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] px-3 py-1.5 text-[color:var(--accent)] transition-colors shadow-sm"
+                                className="truncate rounded-[3px] border border-[color:var(--border)] bg-[color:var(--surface)] px-2 py-1 text-[11px] text-[color:var(--muted)] transition-colors hover:text-[color:var(--text)]"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setViewingId(n.id);
@@ -1003,7 +1011,7 @@ export default function AdminPage() {
             {viewingNote ? (
               <div className="card p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="text-base font-semibold tracking-tight">
+                  <div className="text-[13px] font-semibold tracking-tight">
                     查看笔记
                   </div>
                   <div className="flex items-center gap-2">
@@ -1037,8 +1045,8 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <div className="sr-only">{viewingNote.title}</div>
-                <div className="mt-4 rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)] p-4 max-h-[70vh] overflow-y-auto">
-                  <pre className="whitespace-pre-wrap break-words text-[15px] leading-[1.7]">
+                <div className="mt-4 max-h-[70vh] overflow-y-auto rounded-[6px] border border-[color:var(--border)] bg-[color:var(--panel)] p-4">
+                  <pre className="whitespace-pre-wrap break-words font-sans text-[14px] leading-[1.8]">
                     {viewingNote.content}
                   </pre>
                 </div>
@@ -1046,7 +1054,7 @@ export default function AdminPage() {
             ) : (
               <div className="card p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="text-base font-semibold tracking-tight">
+                  <div className="text-[13px] font-semibold tracking-tight">
                     {editingId ? "编辑笔记" : noteVisibility === "public" ? "新建文章" : "新建笔记"}
                   </div>
                   <div className="flex items-center gap-2">
@@ -1076,19 +1084,19 @@ export default function AdminPage() {
                   </div>
                 </div>
                 {editingNote ? (
-                  <div className="mt-2 text-xs text-[color:var(--muted)]">
+                  <div className="mono mt-2">
                     创建于 {new Date(editingNote.createdAt).toLocaleString()} · 更新于{" "}
                     {new Date(editingNote.updatedAt).toLocaleString()}
                   </div>
                 ) : (
-                  <div className="mt-2 text-xs text-[color:var(--muted)]">
+                  <div className="mt-2 text-[11.5px] text-[color:var(--muted)]">
                     选择私有或可展示（public）。
                   </div>
                 )}
 
                 <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto_auto]">
                   <input
-                    className="rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3"
+                    className="input"
                     value={noteTitle}
                     onChange={(e) => setNoteTitle(e.target.value)}
                     placeholder="标题"
@@ -1096,13 +1104,13 @@ export default function AdminPage() {
                   />
                   <input
                     type="datetime-local"
-                    className="rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm min-w-[200px]"
+                    className="input min-w-[200px]"
                     value={noteCreatedAt}
                     onChange={(e) => setNoteCreatedAt(e.target.value)}
                     disabled={isSavingNote}
                   />
                   <select
-                    className="rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3"
+                    className="select"
                     value={noteVisibility}
                     onChange={(e) =>
                       setNoteVisibility(e.target.value as NoteVisibility)
@@ -1113,7 +1121,7 @@ export default function AdminPage() {
                     <option value="public">可展示</option>
                 </select>
                 <input
-                  className="md:col-span-3 rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3"
+                  className="input md:col-span-3"
                   value={noteTags}
                   onChange={(e) => setNoteTags(e.target.value)}
                   placeholder="标签（逗号分隔）"
@@ -1121,9 +1129,9 @@ export default function AdminPage() {
                 />
                 </div>
 
-                <div className="flex flex-col gap-3 mt-3">
+                <div className="mt-3 flex flex-col gap-3">
                   <textarea
-                    className="w-full min-h-[400px] rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3"
+                    className="textarea min-h-[400px]"
                     value={noteContent}
                     onChange={(e) => setNoteContent(e.target.value)}
                     placeholder="内容（支持 Markdown 文本）…"
@@ -1155,13 +1163,13 @@ export default function AdminPage() {
         )}
 
         {tab === "daily" && (
-          <div className="card p-6 flex flex-col gap-5">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="text-lg font-semibold tracking-tight">每日记录</div>
+          <div className="card flex flex-col gap-5 p-6">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+              <div className="text-[13px] font-semibold tracking-tight">每日记录</div>
               <input
                 type="date"
                 max={todayYmd()}
-                className="rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-2 text-sm"
+                className="input w-auto"
                 value={dailyDate}
                 onChange={(e) => {
                   if (e.target.value > todayYmd()) {
@@ -1173,10 +1181,10 @@ export default function AdminPage() {
               />
             </div>
             
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium">体重 (kg)</label>
+            <div className="field max-w-xs">
+              <label className="label">体重 (kg)</label>
               <input
-                className="rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3"
+                className="input"
                 type="number"
                 step="0.1"
                 placeholder="例如：65.5"
@@ -1185,36 +1193,38 @@ export default function AdminPage() {
               />
             </div>
 
-            <div className="mt-4 flex gap-3">
-              <button className="button buttonPrimary flex-1" onClick={saveDaily} disabled={isSavingDaily}>
+            <div className="flex gap-3">
+              <button className="button buttonPrimary" onClick={saveDaily} disabled={isSavingDaily}>
                 {isSavingDaily ? "保存中..." : `保存 ${dailyDate} 的记录`}
               </button>
             </div>
 
-            <hr className="my-4 border-[color:var(--border)]" />
-            <div className="text-md font-semibold tracking-tight">数据可视化</div>
-            <div className="border border-[color:var(--border)] rounded-xl bg-[color:color-mix(in_srgb,var(--panel)_50%,transparent)] p-4">
+            <hr className="divider my-1" />
+            <div className="text-[12px] font-medium text-[color:var(--muted)]">数据可视化</div>
+            <div className="panelInset p-4">
               <DailyChart data={dailyHistory} />
             </div>
 
-            <hr className="my-4 border-[color:var(--border)]" />
-            <div className="flex items-center justify-between">
-              <div className="text-md font-semibold tracking-tight">历史记录</div>
-              <div className="flex items-center gap-2">
-                <button 
-                  className={`text-xs px-2 py-1 rounded transition-colors ${dailyViewMode === "list" ? "bg-[color:var(--accent)] text-white" : "bg-[color:var(--panel)] text-[color:var(--muted)]"}`}
-                  onClick={() => setDailyViewMode("list")}
-                >
-                  列表
-                </button>
-                <button 
-                  className={`text-xs px-2 py-1 rounded transition-colors ${dailyViewMode === "calendar" ? "bg-[color:var(--accent)] text-white" : "bg-[color:var(--panel)] text-[color:var(--muted)]"}`}
-                  onClick={() => setDailyViewMode("calendar")}
-                >
-                  日历
-                </button>
-                <button 
-                  className="text-xs px-2 py-1 rounded bg-[color:var(--panel)] text-[color:var(--muted)] hover:text-[color:var(--text)] transition-colors border border-[color:var(--border)] ml-2"
+            <hr className="divider my-1" />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="text-[12px] font-medium text-[color:var(--muted)]">历史记录</div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="seg">
+                  <button
+                    className={`segItem ${dailyViewMode === "list" ? "segItemActive" : ""}`}
+                    onClick={() => setDailyViewMode("list")}
+                  >
+                    列表
+                  </button>
+                  <button
+                    className={`segItem ${dailyViewMode === "calendar" ? "segItemActive" : ""}`}
+                    onClick={() => setDailyViewMode("calendar")}
+                  >
+                    日历
+                  </button>
+                </div>
+                <button
+                  className="button"
                   onClick={exportDailyMarkdown}
                   title="导出为 Markdown"
                 >
@@ -1224,24 +1234,24 @@ export default function AdminPage() {
             </div>
             
             {dailyViewMode === "list" ? (
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col">
                 {dailyHistory.length > 0 ? (
                   dailyHistory.map((h) => (
-                    <div key={h.id} className="flex items-center justify-between p-4 border border-[color:var(--border)] rounded-xl bg-[color:color-mix(in_srgb,var(--panel)_50%,transparent)]">
-                      <div className="font-mono text-sm">{h.date}</div>
-                      <div className="text-sm font-medium flex gap-4">
-                        <span>{h.weight !== null ? `${h.weight} kg` : "体重未记录"}</span>
+                    <div key={h.id} className="flex items-center justify-between border-t border-[color:var(--border)] py-3 first:border-t-0 first:pt-0">
+                      <div className="mono">{h.date}</div>
+                      <div className="text-[13px]">
+                        {h.weight !== null ? `${h.weight} kg` : "体重未记录"}
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="text-sm text-[color:var(--muted)]">暂无历史记录</div>
+                  <div className="empty">暂无历史记录</div>
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-7 gap-2">
+              <div className="grid grid-cols-7 gap-1.5">
                 {["日", "一", "二", "三", "四", "五", "六"].map(day => (
-                  <div key={day} className="text-center text-xs font-medium text-[color:var(--muted)] pb-2">{day}</div>
+                  <div key={day} className="pb-2 text-center font-mono text-[10px] uppercase tracking-[0.1em] text-[color:var(--faint)]">{day}</div>
                 ))}
                 {/* 简易日历视图，仅填充最近记录的占位格 */}
                 {Array.from({ length: new Date(dailyDate).getDay() }).map((_, i) => (
@@ -1252,11 +1262,11 @@ export default function AdminPage() {
                     key={h.id} 
                     title={`${h.date}\n体重: ${h.weight || '-'}`}
                     onClick={() => setDailyDate(h.date)}
-                    className={`aspect-square rounded-lg border p-1 flex flex-col items-center justify-center cursor-pointer transition-colors text-xs
-                      ${h.date === dailyDate ? 'border-[color:var(--accent)] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)]' : 'border-[color:var(--border)] bg-[color:var(--panel)] hover:bg-[color:color-mix(in_srgb,var(--panel)_80%,transparent)]'}
+                    className={`flex aspect-square cursor-pointer flex-col items-center justify-center rounded-[4px] border p-1 text-[11px] transition-colors
+                      ${h.date === dailyDate ? 'border-[color:var(--accent)] bg-[color:var(--surface)]' : 'border-[color:var(--border)] hover:border-[color:var(--border-strong)]'}
                     `}
                   >
-                    <span className="font-mono opacity-60 mb-1">{h.date.slice(8, 10)}</span>
+                    <span className="mb-1 font-mono text-[10px] text-[color:var(--faint)]">{h.date.slice(8, 10)}</span>
                     <span>{h.weight !== null ? `${h.weight}` : "-"}</span>
                   </div>
                 ))}
@@ -1266,18 +1276,18 @@ export default function AdminPage() {
         )}
 
         {tab === "private" && (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-            <div className="card p-6 flex flex-col gap-5">
-              <div className="text-lg font-semibold tracking-tight">私密记录</div>
-              <div className="text-sm leading-7 text-[color:var(--muted)]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[0.95fr_1.05fr]">
+            <div className="card flex flex-col gap-5 p-6">
+              <div className="text-[13px] font-semibold tracking-tight">私密记录</div>
+              <div className="text-[12.5px] leading-6 text-[color:var(--muted)]">
                 这部分已从主界面拆出，用于记录更私密的个人状态，避免在“每日记录”里直接出现敏感提问。
               </div>
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium">日期</label>
+              <div className="field">
+                <label className="label">日期</label>
                 <input
                   type="date"
                   max={todayYmd()}
-                  className="rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm"
+                  className="input"
                   value={dailyDate}
                   onChange={(e) => {
                     if (e.target.value > todayYmd()) {
@@ -1288,16 +1298,16 @@ export default function AdminPage() {
                   }}
                 />
               </div>
-              <label className="flex items-center gap-3 rounded-xl border border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--panel)_70%,transparent)] px-4 py-4 cursor-pointer">
+              <label className="flex cursor-pointer items-center gap-3 rounded-[6px] border border-[color:var(--border)] px-4 py-3">
                 <input
                   type="checkbox"
-                  className="w-5 h-5 rounded border-[color:var(--border)]"
+                  className="h-4 w-4 accent-[color:var(--accent)]"
                   checked={dailyMasturbated}
                   onChange={(e) => setDailyMasturbated(e.target.checked)}
                 />
-                <span className="text-sm font-medium">记录今日私密状态</span>
+                <span className="text-[13px]">记录今日私密状态</span>
               </label>
-              <div className="text-xs text-[color:var(--muted)]">
+              <div className="hint">
                 当前状态：{formatPrivateHabitLabel(dailyMasturbated)}
               </div>
               <button
@@ -1309,21 +1319,21 @@ export default function AdminPage() {
               </button>
             </div>
 
-            <div className="card p-6 flex flex-col gap-4">
+            <div className="card flex flex-col gap-4 p-6">
               <div className="flex items-center justify-between">
-                <div className="text-lg font-semibold tracking-tight">最近私密状态</div>
-                <div className="text-sm text-[color:var(--muted)]">近 31 天</div>
+                <div className="text-[13px] font-semibold tracking-tight">最近私密状态</div>
+                <div className="mono">近 31 天</div>
               </div>
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col">
                 {dailyHistory.length > 0 ? (
                   dailyHistory.slice(0, 31).map((h) => (
                     <div
                       key={h.id}
-                      className="flex items-center justify-between gap-4 rounded-xl border border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--panel)_60%,transparent)] p-4"
+                      className="flex items-center justify-between gap-4 border-t border-[color:var(--border)] py-3 first:border-t-0 first:pt-0"
                     >
                       <div>
-                        <div className="font-mono text-sm">{h.date}</div>
-                        <div className="text-xs text-[color:var(--muted)]">
+                        <div className="mono">{h.date}</div>
+                        <div className="text-[11.5px] text-[color:var(--muted)]">
                           私密状态：{formatPrivateHabitLabel(h.masturbated)}
                         </div>
                       </div>
@@ -1333,7 +1343,7 @@ export default function AdminPage() {
                     </div>
                   ))
                 ) : (
-                  <div className="text-sm text-[color:var(--muted)]">暂无私密记录</div>
+                  <div className="empty">暂无私密记录</div>
                 )}
               </div>
             </div>
@@ -1345,15 +1355,15 @@ export default function AdminPage() {
         {tab === "site" && <SiteContentTab active={tab === "site"} />}
         
         {tab === "documents" && (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_2fr]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_2fr]">
             {/* 上传表单 */}
-            <div className="card p-6 flex flex-col gap-5 h-fit">
-              <div className="text-lg font-semibold tracking-tight">上传新文档</div>
+            <div className="card flex h-fit flex-col gap-5 p-6">
+              <div className="text-[13px] font-semibold tracking-tight">上传新文档</div>
               
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-[color:var(--text)]">文档类型</label>
+              <div className="field">
+                <label className="label">文档类型</label>
                 <select
-                  className="rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+                  className="select"
                   value={docType}
                   onChange={(e) => setDocType(e.target.value)}
                 >
@@ -1363,21 +1373,21 @@ export default function AdminPage() {
                 </select>
               </div>
 
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-[color:var(--text)]">文档标题</label>
+              <div className="field">
+                <label className="label">文档标题</label>
                 <input
-                  className="rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+                  className="input"
                   placeholder="如：软件设计师证书、2024年前端简历..."
                   value={docTitle}
                   onChange={(e) => setDocTitle(e.target.value)}
                 />
               </div>
 
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-[color:var(--text)]">选择文件 (PDF/图片等)</label>
+              <div className="field">
+                <label className="label">选择文件 (PDF/图片等)</label>
                 <input
                   type="file"
-                  className="rounded-xl border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-3 text-sm"
+                  className="input"
                   onChange={(e) => {
                     const file = e.target.files?.[0] || null;
                     setDocFile(file);
@@ -1386,7 +1396,7 @@ export default function AdminPage() {
               </div>
 
               <button
-                className="button buttonPrimary mt-2"
+                className="button buttonPrimary mt-1"
                 onClick={saveDocument}
                 disabled={isUploadingDoc}
               >
@@ -1395,28 +1405,24 @@ export default function AdminPage() {
             </div>
 
             {/* 文档列表 */}
-            <div className="card p-6 flex flex-col gap-5">
+            <div className="card flex flex-col gap-5 p-6">
               <div className="flex items-center justify-between">
-                <div className="text-lg font-semibold tracking-tight">已上传的文档</div>
-                <div className="text-sm text-[color:var(--muted)]">共 {documents.length} 个</div>
+                <div className="text-[13px] font-semibold tracking-tight">已上传的文档</div>
+                <div className="mono">共 {documents.length} 个</div>
               </div>
               
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col">
                 {documents.length > 0 ? (
                   documents.map((doc) => (
-                    <div key={doc.id} className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-xl border border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--panel)_50%,transparent)] hover:bg-[color:var(--panel)] transition-colors">
+                    <div key={doc.id} className="flex flex-col justify-between gap-3 border-t border-[color:var(--border)] py-4 first:border-t-0 first:pt-0 md:flex-row md:items-center">
                       <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-2">
-                          <span className={`text-xs px-2 py-0.5 rounded-full ${
-                            doc.type === 'resume' ? 'bg-blue-500/20 text-blue-600' :
-                            doc.type === 'certificate' ? 'bg-green-500/20 text-green-600' :
-                            'bg-gray-500/20 text-gray-600'
-                          }`}>
+                          <span className="badge">
                             {doc.type === 'resume' ? '简历' : doc.type === 'certificate' ? '证书' : '其他'}
                           </span>
-                          <span className="font-medium">{doc.title}</span>
+                          <span className="text-[13px] font-medium">{doc.title}</span>
                         </div>
-                        <div className="text-xs text-[color:var(--muted)]">
+                        <div className="font-mono text-[10.5px] text-[color:var(--muted)]">
                           上传于 {new Date(doc.createdAt).toLocaleString()}
                         </div>
                       </div>
@@ -1426,12 +1432,12 @@ export default function AdminPage() {
                           href={doc.fileUrl} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="button text-xs py-1.5"
+                          className="button"
                         >
                           查看/下载
                         </a>
                         <button 
-                          className="button buttonDanger text-xs py-1.5"
+                          className="button buttonDanger"
                           onClick={() => deleteDocument(doc.id)}
                         >
                           删除
@@ -1440,9 +1446,7 @@ export default function AdminPage() {
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-10 text-sm text-[color:var(--muted)]">
-                    暂无文档，请在左侧上传
-                  </div>
+                  <div className="empty">暂无文档，请在左侧上传</div>
                 )}
               </div>
             </div>
@@ -1450,21 +1454,21 @@ export default function AdminPage() {
         )}
 
         {tab === "chat" && (
-          <div className="card p-6 flex flex-col gap-5 h-[calc(100vh-3rem)]">
-            <div className="text-lg font-semibold tracking-tight">AI 助手 (DeepSeek)</div>
+          <div className="card flex h-[calc(100vh-3rem)] flex-col gap-4 p-6">
+            <div className="text-[13px] font-semibold tracking-tight">AI 助手 (DeepSeek)</div>
             
-            <div className="flex-1 overflow-y-auto rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)] p-4 flex flex-col gap-4">
+            <div className="flex flex-1 flex-col gap-4 overflow-y-auto rounded-[6px] border border-[color:var(--border)] p-4">
               {chatMessages.length === 0 ? (
-                <div className="text-sm text-[color:var(--muted)] text-center my-auto">
+                <div className="my-auto text-center text-[12.5px] text-[color:var(--muted)]">
                   有什么我可以帮你的？
                 </div>
               ) : (
                 chatMessages.map((msg, idx) => (
                   <div key={idx} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                    <div className={`max-w-[80%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${
+                    <div className={`max-w-[80%] rounded-[6px] px-4 py-2.5 text-[13.5px] leading-6 ${
                       msg.role === "user" 
-                        ? "bg-[color:var(--accent)] text-white" 
-                        : "bg-[color:color-mix(in_srgb,var(--panel)_50%,transparent)] border border-[color:var(--border)]"
+                        ? "bg-[color:var(--text)] text-[color:var(--bg)]" 
+                        : "border border-[color:var(--border)] bg-[color:var(--surface)]"
                     }`}>
                       <pre className="whitespace-pre-wrap font-sans">{msg.content}</pre>
                     </div>
@@ -1473,16 +1477,16 @@ export default function AdminPage() {
               )}
               {isChatLoading && (
                 <div className="flex justify-start">
-                  <div className="max-w-[80%] rounded-2xl px-4 py-3 text-[15px] bg-[color:color-mix(in_srgb,var(--panel)_50%,transparent)] border border-[color:var(--border)]">
+                  <div className="max-w-[80%] rounded-[6px] border border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-2.5 text-[13.5px]">
                     <span className="animate-pulse">思考中...</span>
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex gap-2">
               <input
-                className="flex-1 rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-5 py-3 focus:outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+                className="input flex-1"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder="输入你的问题..."
@@ -1495,7 +1499,7 @@ export default function AdminPage() {
                 disabled={isChatLoading}
               />
               <button 
-                className="button buttonPrimary px-6" 
+                className="button buttonPrimary" 
                 onClick={sendChatMessage}
                 disabled={isChatLoading || !chatInput.trim()}
               >
@@ -1504,6 +1508,7 @@ export default function AdminPage() {
             </div>
           </div>
         )}
+        </div>
       </main>
     </div>
   );

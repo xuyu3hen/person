@@ -19,32 +19,18 @@ function useHasHydrated() {
 export function ThemeToggle() {
   const { isLight, toggle } = useTheme();
   const hydrated = useHasHydrated();
-
-  if (!hydrated) {
-    return (
-      <button
-        type="button"
-        className="button"
-        aria-label="切换主题"
-        title="切换主题"
-      >
-        <Sun size={16} />
-        <span className="text-sm">Theme</span>
-      </button>
-    );
-  }
+  const light = hydrated && isLight;
 
   return (
     <button
       type="button"
-      onClick={toggle}
-      className="button"
-      aria-label={isLight ? "切换到深色" : "切换到浅色"}
-      title={isLight ? "切换到深色" : "切换到浅色"}
+      onClick={hydrated ? toggle : undefined}
+      className="button h-8 w-8 px-0"
+      aria-label={light ? "切换到深色" : "切换到浅色"}
+      title={light ? "切换到深色" : "切换到浅色"}
     >
-      {isLight ? <Moon size={16} /> : <Sun size={16} />}
-      <span className="text-sm">{isLight ? "Dark" : "Light"}</span>
+      {light ? <Moon size={15} /> : <Sun size={15} />}
+      <span className="sr-only">{light ? "Dark" : "Light"}</span>
     </button>
   );
 }
-

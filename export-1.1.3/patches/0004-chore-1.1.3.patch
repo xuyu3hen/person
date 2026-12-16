@@ -1,0 +1,71 @@
+From b196e8fa0ebf95d8e84262522115d11e23f8b458 Mon Sep 17 00:00:00 2001
+From: xuyuchen <yu3hen@126.com>
+Date: Wed, 16 Dec 2026 12:10:47 +0800
+Subject: [PATCH 4/4] =?UTF-8?q?chore:=20=E7=89=88=E6=9C=AC=E5=8F=B7?=
+ =?UTF-8?q?=E5=8D=87=E8=87=B3=201.1.3=20=E5=B9=B6=E6=9B=B4=E6=96=B0?=
+ =?UTF-8?q?=E7=89=88=E6=9C=AC=E6=97=A5=E5=BF=97?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ README.md         | 10 ++++++++++
+ package-lock.json |  4 ++--
+ package.json      |  2 +-
+ 3 files changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/README.md b/README.md
+index 1255d91..6a81000 100644
+--- a/README.md
++++ b/README.md
+@@ -61,6 +61,16 @@
+ 
+ ## 开发日志
+ 
++### 2026-12-16
++- **版本号**: v1.1.3
++- **变更摘要**: 前台公开页面与 `/admin` 后台完成一次整体视觉重构，统一为克制、内容优先的设计语言。
++- **变更内容**:
++  - 以中性灰阶、细边框和大面积留白重建设计 tokens，仅保留一个低饱和点缀色，去掉渐变光晕、编号装饰、进度条等元素。
++  - 通过字号、字重、行高与分隔线建立层级，前台与后台共用同一套组件与主题变量，五个主题下均已校验。
++  - 功能、路由、数据结构与接口未做改动，文案保持原样。
++- **作者**: 徐煜辰
++- **提交哈希**: `188bcd9`
++
+ ### 2026-04-12
+ - **版本号**: v1.1.3
+ - **变更摘要**: 重构 README 文档，新增项目简介、功能特性及标准开发日志章节。
+diff --git a/package-lock.json b/package-lock.json
+index f15db63..022234b 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "next-site",
+-  "version": "1.1.2",
++  "version": "1.1.3",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "next-site",
+-      "version": "1.1.2",
++      "version": "1.1.3",
+       "dependencies": {
+         "@dnd-kit/core": "^6.3.1",
+         "@dnd-kit/sortable": "^10.0.0",
+diff --git a/package.json b/package.json
+index 592eddc..ea41de9 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "next-site",
+-  "version": "1.1.2",
++  "version": "1.1.3",
+   "private": true,
+   "scripts": {
+     "dev": "node ./scripts/dev-on-3000.mjs",
+-- 
+2.47.3
+

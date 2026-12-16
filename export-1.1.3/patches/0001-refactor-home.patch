@@ -1,0 +1,445 @@
+From 4007bb66b869acf1bfef46642f0880ff621d220c Mon Sep 17 00:00:00 2001
+From: xuyuchen <yu3hen@126.com>
+Date: Wed, 16 Dec 2026 10:54:47 +0800
+Subject: [PATCH 1/4] =?UTF-8?q?refactor(home):=20=E7=A7=BB=E9=99=A4?=
+ =?UTF-8?q?=E7=A0=94=E7=A9=B6=E6=96=B9=E5=90=91=E5=8C=BA=E5=9D=97=E5=B9=B6?=
+ =?UTF-8?q?=E6=B8=85=E7=90=86=E5=AF=BC=E8=88=AA=E5=85=A5=E5=8F=A3?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ scripts/update-site-content.mjs               | 26 +----------
+ src/components/CommandPalette.tsx             |  9 ----
+ src/components/HomeSections.tsx               |  4 +-
+ .../{Research.tsx => TechStack.tsx}           | 45 ++-----------------
+ src/components/admin/SiteContentTab.tsx       | 41 ++---------------
+ src/lib/sections.ts                           |  1 -
+ src/lib/site-content.ts                       | 27 -----------
+ src/lib/site-data.test.ts                     |  1 -
+ src/lib/site-data.ts                          | 27 -----------
+ 9 files changed, 10 insertions(+), 171 deletions(-)
+ rename src/components/{Research.tsx => TechStack.tsx} (54%)
+
+diff --git a/scripts/update-site-content.mjs b/scripts/update-site-content.mjs
+index 7287e09..f339450 100644
+--- a/scripts/update-site-content.mjs
++++ b/scripts/update-site-content.mjs
+@@ -1,4 +1,4 @@
+-// 一次性脚本：用代码中的真实履历/项目/研究方向覆盖数据库里的旧站点内容
++// 一次性脚本：用代码中的真实履历/项目/技术栈覆盖数据库里的旧站点内容
+ import { neon } from "@neondatabase/serverless";
+ import { readFileSync } from "node:fs";
+ import { resolve } from "node:path";
+@@ -49,27 +49,6 @@ const experience = [
+   },
+ ];
+ 
+-const researchAreas = [
+-  {
+-    title: "AI Agent 应用",
+-    keywords: ["LLM", "Agent", "工具调用"],
+-    description:
+-      "围绕铁路机务/客运等真实业务场景构建 AI Agent 应用：任务拆解、工具调用、知识检索与流程编排，让智能体稳定地完成复杂业务闭环。",
+-  },
+-  {
+-    title: "Agent 工程化",
+-    keywords: ["架构", "评测", "自动化"],
+-    description:
+-      "从业务流程出发设计 Agent 系统：模块化拆分、工具编排、上下文管理与评测体系，提升智能体的稳定性与交付质量。",
+-  },
+-  {
+-    title: "Web 个人系统",
+-    keywords: ["Next.js", "全栈", "个人工具"],
+-    description:
+-      "用 Next.js 构建个人数字花园，整合日记、计划、笔记与体型追踪，探索 Serverless 与本地存储的混合架构，让个人系统可持续迭代。",
+-  },
+-];
+-
+ const projects = [
+   {
+     name: "机车检修手持机客户端 (jcjx-phone)",
+@@ -115,8 +94,6 @@ const about = {
+ };
+ 
+ const researchSection = {
+-  description:
+-    "围绕 AI Agent 应用与业务系统工程化，展示我持续投入的技术方向、工程实践与技术栈。",
+   stats: [
+     { label: "AI Agent", value: 85 },
+     { label: "LLM 应用", value: 80 },
+@@ -164,7 +141,6 @@ const merged = {
+   ...existing,
+   socials,
+   experience,
+-  researchAreas,
+   projects,
+   awards: [],
+   talks: [],
+diff --git a/src/components/CommandPalette.tsx b/src/components/CommandPalette.tsx
+index 4a339b2..879e8f9 100644
+--- a/src/components/CommandPalette.tsx
++++ b/src/components/CommandPalette.tsx
+@@ -8,7 +8,6 @@ import {
+   FileText,
+   Home,
+   User,
+-  FlaskConical,
+   FolderGit2,
+   Images,
+   Briefcase,
+@@ -51,14 +50,6 @@ export function CommandPalette() {
+       action: () => scrollToSection("about", router),
+       keywords: ["about", "关于", "介绍", "背景"],
+     },
+-    {
+-      id: "research",
+-      label: "研究方向",
+-      description: "查看我的研究兴趣和方向",
+-      icon: <FlaskConical size={16} />,
+-      action: () => scrollToSection("research", router),
+-      keywords: ["research", "研究", "方向", "兴趣"],
+-    },
+     {
+       id: "projects",
+       label: "开源项目",
+diff --git a/src/components/HomeSections.tsx b/src/components/HomeSections.tsx
+index 92eed6d..9051d80 100644
+--- a/src/components/HomeSections.tsx
++++ b/src/components/HomeSections.tsx
+@@ -8,7 +8,7 @@ import { ContributionGraphs } from "@/components/ContributionGraphs";
+ import { Experience } from "@/components/Experience";
+ import { Hero } from "@/components/Hero";
+ import { Projects } from "@/components/Projects";
+-import { Research } from "@/components/Research";
++import { TechStack } from "@/components/TechStack";
+ import { ParallaxSection } from "./ParallaxSection";
+ 
+ interface HomeSectionsProps {
+@@ -23,7 +23,7 @@ export function HomeSections({ siteContent }: HomeSectionsProps) {
+         <About siteContent={siteContent} />
+       </ParallaxSection>
+       <ParallaxSection offset={-8}>
+-        <Research siteContent={siteContent} />
++        <TechStack siteContent={siteContent} />
+       </ParallaxSection>
+       <ParallaxSection offset={-8}>
+         <Projects siteContent={siteContent} />
+diff --git a/src/components/Research.tsx b/src/components/TechStack.tsx
+similarity index 54%
+rename from src/components/Research.tsx
+rename to src/components/TechStack.tsx
+index 10eadd2..e491ba5 100644
+--- a/src/components/Research.tsx
++++ b/src/components/TechStack.tsx
+@@ -1,49 +1,10 @@
+-import { SectionHeader } from "./SectionHeader";
+-
+ import type { SiteContent } from "@/lib/site-content";
+ 
+-export function Research({ siteContent }: { siteContent: SiteContent }) {
++export function TechStack({ siteContent }: { siteContent: SiteContent }) {
+   return (
+-    <section id="research" className="section sectionPad">
++    <section className="section sectionPad">
+       <div className="container">
+-        <SectionHeader
+-          eyebrow="Research"
+-          title="研究方向"
+-          description={siteContent.researchSection.description}
+-        />
+-
+-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+-          {siteContent.researchAreas.map((r, index) => (
+-            <div key={r.title} className="card relative overflow-hidden p-6">
+-              <div className="flex items-center justify-between">
+-                <div className="text-[11px] font-mono text-[color:var(--accent)]">
+-                  {String(index + 1).padStart(2, "0")}
+-                </div>
+-                <div className="text-[10px] uppercase tracking-[0.2em] text-[color:var(--muted)]">
+-                  Research Track
+-                </div>
+-              </div>
+-              <div className="mt-4 text-[16px] font-semibold tracking-tight">
+-                {r.title}
+-              </div>
+-              <div className="mt-3 flex flex-wrap gap-1.5">
+-                {r.keywords.map((k) => (
+-                  <span
+-                    key={k}
+-                    className="rounded-full border border-[color:var(--border)] px-2.5 py-0.5 text-[11px] font-mono text-[color:var(--muted)]"
+-                  >
+-                    {k}
+-                  </span>
+-                ))}
+-              </div>
+-              <p className="mt-4 text-[13.5px] leading-6 text-[color:var(--muted)]">
+-                {r.description}
+-              </p>
+-            </div>
+-          ))}
+-        </div>
+-
+-        <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
++        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+           <div className="card p-6 sm:p-7">
+             <div className="text-[13px] font-semibold tracking-tight">
+               技术栈 / 工具
+diff --git a/src/components/admin/SiteContentTab.tsx b/src/components/admin/SiteContentTab.tsx
+index 870f815..a12ecd8 100644
+--- a/src/components/admin/SiteContentTab.tsx
++++ b/src/components/admin/SiteContentTab.tsx
+@@ -16,7 +16,6 @@ type JsonEditors = {
+   aboutTags: string;
+   researchStats: string;
+   researchMethodologyTags: string;
+-  researchAreas: string;
+   projects: string;
+   experience: string;
+   awards: string;
+@@ -40,7 +39,6 @@ function buildJsonEditors(content: SiteContent): JsonEditors {
+     aboutTags: prettyJson(content.about.tags),
+     researchStats: prettyJson(content.researchSection.stats),
+     researchMethodologyTags: prettyJson(content.researchSection.methodologyTags),
+-    researchAreas: prettyJson(content.researchAreas),
+     projects: prettyJson(content.projects),
+     experience: prettyJson(content.experience),
+     awards: prettyJson(content.awards),
+@@ -186,13 +184,12 @@ export function SiteContentTab({ active }: { active: boolean }) {
+         },
+         researchSection: {
+           ...currentDraft.researchSection,
+-          stats: parseJsonField("研究统计", currentJsonEditors.researchStats),
++          stats: parseJsonField("技术栈统计", currentJsonEditors.researchStats),
+           methodologyTags: parseJsonField(
+             "方法论标签",
+             currentJsonEditors.researchMethodologyTags
+           ),
+         },
+-        researchAreas: parseJsonField("研究方向", currentJsonEditors.researchAreas),
+         projects: parseJsonField("项目列表", currentJsonEditors.projects),
+         experience: parseJsonField("履历列表", currentJsonEditors.experience),
+         awards: parseJsonField("荣誉列表", currentJsonEditors.awards),
+@@ -237,7 +234,7 @@ export function SiteContentTab({ active }: { active: boolean }) {
+           <div>
+             <div className="text-lg font-semibold tracking-tight">站点内容总控</div>
+             <div className="mt-2 max-w-3xl text-sm leading-7 text-[color:var(--muted)]">
+-              前台首页的名称、导航、Hero、研究方向、项目、履历、联系方式和页脚统一从这里读取。
++              前台首页的名称、导航、Hero、技术栈、项目、履历、联系方式和页脚统一从这里读取。
+               数组类内容使用 JSON 编辑，保存后首页会直接走这份数据。
+             </div>
+           </div>
+@@ -637,27 +634,8 @@ export function SiteContentTab({ active }: { active: boolean }) {
+           </Field>
+         </Panel>
+ 
+-        <Panel title="研究与项目" description="研究方向、统计条、方法论和项目卡片。">
+-          <Field label="研究模块说明">
+-            <textarea
+-              className={textareaClass}
+-              value={draft.researchSection.description}
+-              onChange={(e) =>
+-                setDraft((prev) =>
+-                  prev
+-                    ? {
+-                        ...prev,
+-                        researchSection: {
+-                          ...prev.researchSection,
+-                          description: e.target.value,
+-                        },
+-                      }
+-                    : prev
+-                )
+-              }
+-            />
+-          </Field>
+-          <Field label="研究统计 JSON">
++        <Panel title="技术栈与项目" description="技术栈统计、方法论和项目卡片。">
++          <Field label="技术栈统计 JSON">
+             <textarea
+               className={textareaClass}
+               value={jsonEditors.researchStats}
+@@ -719,17 +697,6 @@ export function SiteContentTab({ active }: { active: boolean }) {
+               }
+             />
+           </Field>
+-          <Field label="研究方向 JSON">
+-            <textarea
+-              className={textareaClass}
+-              value={jsonEditors.researchAreas}
+-              onChange={(e) =>
+-                setJsonEditors((prev) =>
+-                  prev ? { ...prev, researchAreas: e.target.value } : prev
+-                )
+-              }
+-            />
+-          </Field>
+           <Field label="项目模块说明">
+             <textarea
+               className={textareaClass}
+diff --git a/src/lib/sections.ts b/src/lib/sections.ts
+index d02d28b..583a06b 100644
+--- a/src/lib/sections.ts
++++ b/src/lib/sections.ts
+@@ -1,7 +1,6 @@
+ export const SECTION_IDS = [
+   "home",
+   "about",
+-  "research",
+   "projects",
+   "contact",
+ ] as const;
+diff --git a/src/lib/site-content.ts b/src/lib/site-content.ts
+index f5eb835..630058b 100644
+--- a/src/lib/site-content.ts
++++ b/src/lib/site-content.ts
+@@ -3,7 +3,6 @@ import { isSectionId } from "./sections";
+ import type {
+   AwardOrTalk,
+   Project,
+-  ResearchArea,
+   SocialLink,
+   TimelineItem,
+ } from "./site-data";
+@@ -43,7 +42,6 @@ export type ResearchStat = {
+ };
+ 
+ export type ResearchSectionContent = {
+-  description: string;
+   stats: ResearchStat[];
+   methodologyTitle: string;
+   methodologyDescription: string;
+@@ -88,7 +86,6 @@ export type SiteContent = {
+   hero: HeroContent;
+   about: AboutContent;
+   researchSection: ResearchSectionContent;
+-  researchAreas: ResearchArea[];
+   projectsSection: ProjectsSectionContent;
+   projects: Project[];
+   experienceSection: ExperienceSectionContent;
+@@ -153,7 +150,6 @@ export const defaultSiteContent: SiteContent = {
+     mbtiLabel: "Architect · 建筑师",
+   },
+   researchSection: {
+-    description: "围绕 AI Agent 应用与业务系统工程化，展示我持续投入的技术方向、工程实践与技术栈。",
+     stats: [
+       { label: "AI Agent", value: 85 },
+       { label: "LLM 应用", value: 80 },
+@@ -171,7 +167,6 @@ export const defaultSiteContent: SiteContent = {
+       "Automation",
+     ],
+   },
+-  researchAreas: [...site.researchAreas],
+   projectsSection: {
+     description: "精选项目卡片，包含技术栈与 Repo / Demo 入口。",
+     ctaText: "更多项目可在 GitHub 查看。",
+@@ -241,23 +236,6 @@ function normalizeSocials(value: unknown): SocialLink[] {
+   });
+ }
+ 
+-function normalizeResearchAreas(value: unknown): ResearchArea[] {
+-  if (!Array.isArray(value)) return defaultSiteContent.researchAreas;
+-  return value.map((item, index) => {
+-    const fallback = defaultSiteContent.researchAreas[index] ?? {
+-      title: "",
+-      keywords: [],
+-      description: "",
+-    };
+-    const row = isRecord(item) ? item : {};
+-    return {
+-      title: stringOrFallback(row.title, fallback.title),
+-      keywords: stringArrayOrFallback(row.keywords, fallback.keywords),
+-      description: stringOrFallback(row.description, fallback.description),
+-    };
+-  });
+-}
+-
+ function normalizeProjects(value: unknown): Project[] {
+   if (!Array.isArray(value)) return defaultSiteContent.projects;
+   return value.map((item, index) => {
+@@ -392,10 +370,6 @@ export function normalizeSiteContent(value: unknown): SiteContent {
+       mbtiLabel: stringOrFallback(about.mbtiLabel, defaultSiteContent.about.mbtiLabel),
+     },
+     researchSection: {
+-      description: stringOrFallback(
+-        researchSection.description,
+-        defaultSiteContent.researchSection.description
+-      ),
+       stats: normalizeResearchStats(researchSection.stats),
+       methodologyTitle: stringOrFallback(
+         researchSection.methodologyTitle,
+@@ -410,7 +384,6 @@ export function normalizeSiteContent(value: unknown): SiteContent {
+         defaultSiteContent.researchSection.methodologyTags
+       ),
+     },
+-    researchAreas: normalizeResearchAreas(row.researchAreas),
+     projectsSection: {
+       description: stringOrFallback(
+         projectsSection.description,
+diff --git a/src/lib/site-data.test.ts b/src/lib/site-data.test.ts
+index 16a6b21..2e85780 100644
+--- a/src/lib/site-data.test.ts
++++ b/src/lib/site-data.test.ts
+@@ -8,7 +8,6 @@ describe("site-data", () => {
+     expect(ids).toEqual([
+       "home",
+       "about",
+-      "research",
+       "projects",
+       "contact",
+     ]);
+diff --git a/src/lib/site-data.ts b/src/lib/site-data.ts
+index 06e39c0..1cec937 100644
+--- a/src/lib/site-data.ts
++++ b/src/lib/site-data.ts
+@@ -3,12 +3,6 @@ export type SocialLink = {
+   href: string;
+ };
+ 
+-export type ResearchArea = {
+-  title: string;
+-  keywords: string[];
+-  description: string;
+-};
+-
+ export type Project = {
+   name: string;
+   description: string;
+@@ -85,26 +79,6 @@ export const site = {
+     },
+     { label: "Gitee", href: "https://gitee.com/xu-yuchen00" },
+   ] satisfies SocialLink[],
+-  researchAreas: [
+-    {
+-      title: "AI Agent 应用",
+-      keywords: ["LLM", "Agent", "工具调用"],
+-      description:
+-        "围绕铁路机务/客运等真实业务场景构建 AI Agent 应用：任务拆解、工具调用、知识检索与流程编排，让智能体稳定地完成复杂业务闭环。",
+-    },
+-    {
+-      title: "Agent 工程化",
+-      keywords: ["架构", "评测", "自动化"],
+-      description:
+-        "从业务流程出发设计 Agent 系统：模块化拆分、工具编排、上下文管理与评测体系，提升智能体的稳定性与交付质量。",
+-    },
+-    {
+-      title: "Web 个人系统",
+-      keywords: ["Next.js", "全栈", "个人工具"],
+-      description:
+-        "用 Next.js 构建个人数字花园，整合日记、计划、笔记与体型追踪，探索 Serverless 与本地存储的混合架构，让个人系统可持续迭代。",
+-    },
+-  ] satisfies ResearchArea[],
+   projects,
+   experience: [
+     {
+@@ -133,7 +107,6 @@ export const site = {
+ export const nav = [
+   { id: "home", label: "首页" },
+   { id: "about", label: "关于我" },
+-  { id: "research", label: "研究方向" },
+   { id: "projects", label: "开源项目" },
+   { id: "contact", label: "联系方式" },
+ ] as const;
+-- 
+2.47.3
+

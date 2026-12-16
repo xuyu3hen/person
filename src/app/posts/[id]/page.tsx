@@ -1,6 +1,11 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 
+import { Footer } from "@/components/Footer";
+import { TopNav } from "@/components/TopNav";
 import { ensureSchema, getSql } from "@/lib/db";
+import { getSiteContentSafe } from "@/lib/site-content";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,6 +16,8 @@ type PageProps = {
 
 export default async function PostDetailPage({ params }: PageProps) {
   const { id } = await params;
+  const siteContent = (await getSiteContentSafe()).content;
+
   await ensureSchema();
   const sql = getSql();
   const result = await sql`
@@ -29,30 +36,46 @@ export default async function PostDetailPage({ params }: PageProps) {
   const updatedAt = new Date(String(r.updated_at));
 
   return (
-    <div className="container py-10">
-      <div className="text-2xl font-semibold tracking-tight">{title}</div>
-      <div className="mt-2 text-sm text-[color:var(--muted)]">
-        发布于 {createdAt.toLocaleString()} · 更新于 {updatedAt.toLocaleString()}
-      </div>
-      {tags.length ? (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {tags.map((t) => (
-            <span
-              key={t}
-              className="rounded-full border border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--panel)_70%,transparent)] px-3 py-1 text-xs font-mono text-[color:var(--muted)]"
+    <div className="appShell flex min-h-[100svh] flex-col">
+      <TopNav siteContent={siteContent} />
+      <main className="flex-1">
+        <div className="container pb-20">
+          <div className="pt-8">
+            <Link
+              href="/posts"
+              className="inline-flex items-center gap-1.5 text-[12px] text-[color:var(--muted)] underline-offset-4 transition-colors hover:text-[color:var(--text)] hover:underline"
             >
-              {t}
-            </span>
-          ))}
-        </div>
-      ) : null}
+              <ArrowLeft size={13} />
+              返回文章列表
+            </Link>
+          </div>
 
-      <div className="mt-6 rounded-2xl border border-[color:var(--border)] bg-[color:var(--panel)] p-5">
-        <pre className="whitespace-pre-wrap break-words text-[15px] leading-[1.7]">
-          {content}
-        </pre>
-      </div>
+          <article className="mx-auto max-w-3xl">
+            <header className="pageHeader">
+              <div className="pageMeta">Note</div>
+              <h1 className="pageTitle">{title}</h1>
+              <div className="mono">
+                发布于 {createdAt.toLocaleString()} · 更新于{" "}
+                {updatedAt.toLocaleString()}
+              </div>
+              {tags.length ? (
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {tags.map((t) => (
+                    <span key={t} className="tag">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </header>
+
+            <div className="prose mt-8">
+              <pre className="whitespace-pre-wrap break-words font-sans">{content}</pre>
+            </div>
+          </article>
+        </div>
+      </main>
+      <Footer siteContent={siteContent} />
     </div>
   );
 }
-

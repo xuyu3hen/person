@@ -1,0 +1,401 @@
+From 188bcd98bd7e87f5b14871be5e5604ab9ba2b26f Mon Sep 17 00:00:00 2001
+From: xuyuchen <yu3hen@126.com>
+Date: Wed, 16 Dec 2026 11:27:14 +0800
+Subject: [PATCH 3/4] =?UTF-8?q?refactor(ui):=20=E7=BB=9F=E4=B8=80=E5=89=8D?=
+ =?UTF-8?q?=E5=8F=B0=E4=B8=8E=E5=90=8E=E5=8F=B0=E7=9A=84=E5=85=8B=E5=88=B6?=
+ =?UTF-8?q?=E8=A7=86=E8=A7=89=E8=AE=BE=E8=AE=A1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/app/admin/page.tsx                |  6 +-
+ src/app/globals.css                   | 93 ++++++++++++++-------------
+ src/components/Hero.tsx               |  6 +-
+ src/components/TimelineFeed.tsx       |  2 +-
+ src/components/TypewriterCarousel.tsx | 80 ++++-------------------
+ 5 files changed, 65 insertions(+), 122 deletions(-)
+
+diff --git a/src/app/admin/page.tsx b/src/app/admin/page.tsx
+index f07ad46..47419e1 100644
+--- a/src/app/admin/page.tsx
++++ b/src/app/admin/page.tsx
+@@ -673,7 +673,7 @@ export default function AdminPage() {
+           </div>
+           <span className="mono">Solo OS</span>
+         </div>
+-        <nav className="flex flex-col gap-5">
++        <nav className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:flex lg:flex-col lg:gap-5">
+           {navGroups.map((group) => (
+             <div key={group.title} className="flex flex-col gap-1">
+               <div className="px-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--faint)]">
+@@ -773,13 +773,13 @@ export default function AdminPage() {
+               </div>
+               <div className="mono">
+                 共 {recentEntries.length} 条
+-                {recentEntries.length > 8 ? " · 显示最近 8 条" : ""}
++                {recentEntries.length > 6 ? " · 显示最近 6 条" : ""}
+               </div>
+             </div>
+ 
+             <div className="mt-4 flex flex-col">
+               {recentEntries.length ? (
+-                recentEntries.slice(0, 8).map((item) => {
++                recentEntries.slice(0, 6).map((item) => {
+                   const content = (
+                     <>
+                       <div className="flex min-w-0 items-center gap-3">
+diff --git a/src/app/globals.css b/src/app/globals.css
+index b260689..a9aa511 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -9,25 +9,25 @@
+ :root {
+   color-scheme: dark;
+ 
+-  --bg: #101211;
+-  --panel: #151816;
+-  --panel-strong: #191c19;
+-  --surface: #1c201d;
+-  --text: #e7eae6;
+-  --muted: #9aa39c;
+-  --faint: #707972;
+-
+-  --accent: #93ab9d;
+-  --accent-strong: #b6c8bd;
+-  --accent-contrast: #101211;
++  --bg: #0d0d0d;
++  --panel: #141414;
++  --panel-strong: #171717;
++  --surface: #1b1b1b;
++  --text: #f1f1f1;
++  --muted: #a3a3a3;
++  --faint: #737373;
++
++  --accent: #a3b3c0;
++  --accent-strong: #c1cfd9;
++  --accent-contrast: #0d0d0d;
+   --danger: #c98d83;
+ 
+-  --border: #252a26;
+-  --border-strong: #343a35;
+-  --ring: rgba(147, 171, 157, 0.26);
++  --border: #262626;
++  --border-strong: #363636;
++  --ring: rgba(163, 179, 192, 0.24);
+ 
+-  --radius: 10px;
+-  --radius-sm: 6px;
++  --radius: 12px;
++  --radius-sm: 8px;
+   --shadow: none;
+   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+@@ -38,22 +38,22 @@
+ [data-theme="light"] {
+   color-scheme: light;
+ 
+-  --bg: #f6f6f3;
+-  --panel: #fcfcfa;
++  --bg: #f7f7f7;
++  --panel: #ffffff;
+   --panel-strong: #ffffff;
+-  --surface: #efefeb;
+-  --text: #17181a;
+-  --muted: #646762;
+-  --faint: #8d908a;
++  --surface: #f2f2f2;
++  --text: #111112;
++  --muted: #636363;
++  --faint: #8f8f8f;
+ 
+-  --accent: #4a6357;
+-  --accent-strong: #374c41;
++  --accent: #4b5b69;
++  --accent-strong: #394754;
+   --accent-contrast: #ffffff;
+   --danger: #9c544b;
+ 
+-  --border: #e2e2dc;
+-  --border-strong: #cfcfc7;
+-  --ring: rgba(74, 99, 87, 0.2);
++  --border: #e5e5e5;
++  --border-strong: #d2d2d2;
++  --ring: rgba(75, 91, 105, 0.18);
+ }
+ 
+ [data-theme="anthropic-dark"] {
+@@ -67,14 +67,14 @@
+   --muted: #a29c92;
+   --faint: #777168;
+ 
+-  --accent: #9db4a5;
+-  --accent-strong: #bccfc1;
++  --accent: #a3b3c0;
++  --accent-strong: #c1cfd9;
+   --accent-contrast: #14130f;
+   --danger: #c98d83;
+ 
+   --border: #2b2925;
+   --border-strong: #3a3731;
+-  --ring: rgba(157, 180, 165, 0.24);
++  --ring: rgba(163, 179, 192, 0.22);
+ }
+ 
+ [data-theme="anthropic-light"] {
+@@ -88,14 +88,14 @@
+   --muted: #6b665e;
+   --faint: #918b81;
+ 
+-  --accent: #4a6357;
+-  --accent-strong: #374c41;
++  --accent: #4b5b69;
++  --accent-strong: #394754;
+   --accent-contrast: #ffffff;
+   --danger: #9c544b;
+ 
+   --border: #e6e1d7;
+   --border-strong: #d5cfc2;
+-  --ring: rgba(74, 99, 87, 0.2);
++  --ring: rgba(75, 91, 105, 0.18);
+ }
+ 
+ [data-theme="monochrome"] {
+@@ -182,7 +182,7 @@ p {
+ .container {
+   margin-left: auto;
+   margin-right: auto;
+-  max-width: 1080px;
++  max-width: 1120px;
+   padding-left: clamp(20px, 4vw, 32px);
+   padding-right: clamp(20px, 4vw, 32px);
+ }
+@@ -193,8 +193,8 @@ p {
+ }
+ 
+ .sectionPad {
+-  padding-top: clamp(48px, 6vw, 80px);
+-  padding-bottom: clamp(48px, 6vw, 80px);
++  padding-top: clamp(64px, 8vw, 104px);
++  padding-bottom: clamp(64px, 8vw, 104px);
+ }
+ 
+ .appShell {
+@@ -214,16 +214,16 @@ p {
+   width: fit-content;
+   align-items: center;
+   font-family: var(--font-mono);
+-  font-size: 11px;
++  font-size: 10.5px;
+   font-weight: 500;
+-  letter-spacing: 0.14em;
++  letter-spacing: 0.12em;
+   text-transform: uppercase;
+   color: var(--muted);
+ }
+ 
+ .sectionLead {
+   max-width: 42rem;
+-  font-size: 14.5px;
++  font-size: 15px;
+   line-height: 1.85;
+   color: var(--muted);
+ }
+@@ -232,7 +232,7 @@ p {
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+-  padding: clamp(28px, 5vw, 44px) 0 24px;
++  padding: clamp(40px, 6vw, 64px) 0 28px;
+   border-bottom: 1px solid var(--border);
+ }
+ 
+@@ -281,6 +281,7 @@ p {
+   border: 1px solid var(--border);
+   background: var(--panel);
+   box-shadow: none;
++  transition: border-color 120ms ease;
+ }
+ 
+ .card:hover {
+@@ -318,7 +319,7 @@ p {
+   justify-content: center;
+   gap: 6px;
+   border-radius: var(--radius-sm);
+-  padding: 7px 12px;
++  padding: 8px 14px;
+   border: 1px solid var(--border-strong);
+   background: transparent;
+   color: var(--text);
+@@ -327,13 +328,13 @@ p {
+   line-height: 1.25;
+   white-space: nowrap;
+   cursor: pointer;
+-  transition: background-color 140ms ease, border-color 140ms ease,
+-    color 140ms ease;
++  transition: background-color 120ms ease, border-color 120ms ease,
++    color 120ms ease;
+ }
+ 
+ .button:hover {
+   background: var(--surface);
+-  border-color: var(--faint);
++  border-color: var(--border-strong);
+ }
+ 
+ .button:disabled {
+@@ -397,10 +398,10 @@ p {
+   border-radius: var(--radius-sm);
+   background: var(--panel);
+   color: var(--text);
+-  padding: 8px 10px;
++  padding: 9px 12px;
+   font-size: 13.5px;
+   line-height: 1.5;
+-  transition: border-color 140ms ease, box-shadow 140ms ease;
++  transition: border-color 120ms ease, box-shadow 120ms ease;
+ }
+ 
+ .textarea {
+diff --git a/src/components/Hero.tsx b/src/components/Hero.tsx
+index 1fd479b..5d00971 100644
+--- a/src/components/Hero.tsx
++++ b/src/components/Hero.tsx
+@@ -14,13 +14,13 @@ export function Hero({ siteContent }: { siteContent: SiteContent }) {
+   return (
+     <section id="home" className="section">
+       <div className="container">
+-        <div className="flex flex-col gap-10 pt-16 pb-14 sm:pt-24 sm:pb-20">
++        <div className="flex flex-col gap-12 pt-20 pb-16 sm:pt-28 sm:pb-24">
+           <div className="flex flex-col gap-5">
+             <div className="sectionEyebrow">{siteContent.profile.title}</div>
+-            <h1 className="max-w-3xl text-[clamp(2.4rem,5.4vw,3.9rem)] font-semibold leading-[1.08] tracking-[-0.035em]">
++            <h1 className="max-w-3xl text-[clamp(2.3rem,5.2vw,3.7rem)] font-semibold leading-[1.06] tracking-[-0.04em]">
+               {siteContent.profile.name}
+             </h1>
+-            <p className="max-w-2xl text-[15px] leading-8 text-[color:var(--muted)]">
++            <p className="max-w-2xl text-[15.5px] leading-8 text-[color:var(--muted)]">
+               {siteContent.hero.description}
+             </p>
+           </div>
+diff --git a/src/components/TimelineFeed.tsx b/src/components/TimelineFeed.tsx
+index 430cede..067b43b 100644
+--- a/src/components/TimelineFeed.tsx
++++ b/src/components/TimelineFeed.tsx
+@@ -267,7 +267,7 @@ export function TimelineFeed({
+ 
+   return (
+     <div className="container pb-20">
+-      <div className="pageHeader border-b-0 pb-6">
++      <div className="pageHeader border-b-0 pb-8">
+         <div className="pageMeta">Daily Notes</div>
+         <h1 className="pageTitle">{authorName}的时间流</h1>
+         <p className="pageLead">
+diff --git a/src/components/TypewriterCarousel.tsx b/src/components/TypewriterCarousel.tsx
+index 29e7aab..c37a7f4 100644
+--- a/src/components/TypewriterCarousel.tsx
++++ b/src/components/TypewriterCarousel.tsx
+@@ -1,89 +1,31 @@
+ "use client";
+ 
+-import { useState, useEffect, useCallback, useRef } from "react";
++import { useEffect, useState } from "react";
+ 
+ interface TypewriterCarouselProps {
+   texts: string[];
+-  typingSpeed?: number;
+-  deletingSpeed?: number;
+   pauseDuration?: number;
+   className?: string;
+ }
+ 
+ export function TypewriterCarousel({
+   texts,
+-  typingSpeed = 80,
+-  deletingSpeed = 40,
+-  pauseDuration = 2500,
++  pauseDuration = 6000,
+   className = "",
+ }: TypewriterCarouselProps) {
+-  const [displayText, setDisplayText] = useState("");
+-  const [textIndex, setTextIndex] = useState(0);
+-  const [charIndex, setCharIndex] = useState(0);
+-  const [isDeleting, setIsDeleting] = useState(false);
+-  const [isPaused, setIsPaused] = useState(false);
+-  const [showCursor, setShowCursor] = useState(true);
+-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
++  const [index, setIndex] = useState(0);
+ 
+-  // Blinking cursor
+   useEffect(() => {
+-    const interval = setInterval(() => {
+-      setShowCursor((v) => !v);
+-    }, 530);
+-    return () => clearInterval(interval);
+-  }, []);
+-
+-  const tick = useCallback(() => {
+-    if (texts.length === 0) return;
+-    const currentText = texts[textIndex];
+-
+-    if (isPaused) {
+-      timeoutRef.current = setTimeout(() => {
+-        setIsPaused(false);
+-        setIsDeleting(true);
+-      }, pauseDuration);
+-      return;
+-    }
+-
+-    if (!isDeleting) {
+-      // Typing
+-      if (charIndex < currentText.length) {
+-        setDisplayText(currentText.slice(0, charIndex + 1));
+-        setCharIndex((c) => c + 1);
+-      } else {
+-        // Finished typing, pause before deleting
+-        setIsPaused(true);
+-      }
+-    } else {
+-      // Deleting
+-      if (charIndex > 0) {
+-        setDisplayText(currentText.slice(0, charIndex - 1));
+-        setCharIndex((c) => c - 1);
+-      } else {
+-        // Finished deleting, move to next text
+-        setIsDeleting(false);
+-        setTextIndex((i) => (i + 1) % texts.length);
+-      }
+-    }
+-  }, [texts, textIndex, charIndex, isDeleting, isPaused, pauseDuration]);
+-
+-  useEffect(() => {
+-    const speed = isPaused ? pauseDuration : isDeleting ? deletingSpeed : typingSpeed;
+-    timeoutRef.current = setTimeout(tick, speed);
+-    return () => {
+-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+-    };
+-  }, [tick, isPaused, isDeleting, typingSpeed, deletingSpeed, pauseDuration]);
++    if (texts.length < 2) return;
++    const timer = setInterval(() => {
++      setIndex((i) => (i + 1) % texts.length);
++    }, pauseDuration);
++    return () => clearInterval(timer);
++  }, [texts.length, pauseDuration]);
+ 
+   return (
+-    <span className={className}>
+-      {displayText}
+-      <span
+-        className={`inline-block w-[2px] h-[1em] align-middle ml-0.5 -mb-[1px] transition-opacity duration-100 ${
+-          showCursor ? "opacity-100" : "opacity-0"
+-        }`}
+-        style={{ backgroundColor: "var(--accent)" }}
+-      />
++    <span className={`${className} inline-block`}>
++      {texts[index] ?? ""}
+     </span>
+   );
+ }
+-- 
+2.47.3
+

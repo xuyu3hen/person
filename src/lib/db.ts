@@ -19,8 +19,60 @@ let cachedSql: SqlClient | undefined;
 
 let schemaEnsured: Promise<void> | null = null;
 
+// TEMP PREVIEW SHIM: local PGlite database used only for screenshots.
+const importDynamic = new Function("m", "return import(m)") as (
+  m: string
+) => Promise<{
+  PGlite: new (path: string) => {
+    waitReady: Promise<void>;
+    query: (
+      text: string,
+      params?: unknown[]
+    ) => Promise<{ rows: unknown[] }>;
+  };
+}>;
+
+function createPreviewSql(): SqlClient {
+  let dbPromise:
+    | Promise<{
+        waitReady: Promise<void>;
+        query: (
+          text: string,
+          params?: unknown[]
+        ) => Promise<{ rows: unknown[] }>;
+      }>
+    | undefined;
+
+  const getDb = () => {
+    if (!dbPromise) {
+      dbPromise = importDynamic(
+        "file:///workspace/person-kvpnerk5/node_modules/@electric-sql/pglite/dist/index.js"
+      ).then(async ({ PGlite }) => {
+        const db = new PGlite("/tmp/person-pgdata");
+        await db.waitReady;
+        return db;
+      });
+    }
+    return dbPromise;
+  };
+
+  return async (strings, ...values) => {
+    let text = strings[0];
+    for (let i = 0; i < values.length; i++) {
+      text += `$${i + 1}${strings[i + 1]}`;
+    }
+    const db = await getDb();
+    const result = await db.query(text, values);
+    return { rows: result.rows };
+  };
+}
+
 export function getSql() {
   if (cachedSql) return cachedSql;
+  if (process.env.PREVIEW_PGLITE === "1") {
+    cachedSql = createPreviewSql();
+    return cachedSql;
+  }
   const url = getDatabaseUrl();
   if (!url) {
     throw new Error(

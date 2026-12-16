@@ -20,28 +20,26 @@ export function Experience({ siteContent }: { siteContent: SiteContent }) {
             <div
               key={`${item.org}-${item.time}`}
               className={
-                "grid grid-cols-1 gap-3 py-6 md:grid-cols-[160px_1fr] md:gap-8 " +
-                (index > 0
-                  ? "border-t border-[color:color-mix(in_srgb,var(--border)_75%,transparent)]"
-                  : "")
+                "grid grid-cols-1 gap-3 py-6 md:grid-cols-[150px_1fr] md:gap-8 " +
+                (index > 0 ? "border-t border-[color:var(--border)]" : "")
               }
             >
-              <div className="text-[12px] font-mono text-[color:var(--muted)]">
-                {item.time}
-              </div>
+              <div className="mono">{item.time}</div>
               <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div className="text-[16px] font-semibold tracking-tight">
+                  <div className="text-[15.5px] font-semibold tracking-[-0.01em]">
                     {item.role}
                   </div>
-                  <div className="text-[13px] text-[color:var(--muted)]">
+                  <div className="text-[12.5px] text-[color:var(--muted)]">
                     {item.org}
                   </div>
                 </div>
                 <ul className="flex flex-col gap-1.5 text-[13.5px] leading-6 text-[color:var(--muted)]">
                   {item.bullets.map((b) => (
                     <li key={b} className="flex gap-2">
-                      <span className="mt-[9px] h-[3px] w-[3px] shrink-0 rounded-full bg-[color:var(--accent)]" />
+                      <span className="mt-[1px] shrink-0 text-[color:var(--faint)]">
+                        –
+                      </span>
                       <span>{b}</span>
                     </li>
                   ))}
@@ -52,7 +50,7 @@ export function Experience({ siteContent }: { siteContent: SiteContent }) {
         </div>
 
         {hasAwards || hasTalks ? (
-          <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
             {hasAwards ? (
               <div className="card p-6">
                 <div className="text-[13px] font-semibold tracking-tight">
@@ -62,7 +60,7 @@ export function Experience({ siteContent }: { siteContent: SiteContent }) {
                   {siteContent.awards.map((a) => (
                     <div
                       key={`${a.year}-${a.title}`}
-                      className="flex items-start justify-between gap-3 border-t border-[color:color-mix(in_srgb,var(--border)_70%,transparent)] py-3 first:border-t-0 first:pt-0"
+                      className="flex items-start justify-between gap-3 border-t border-[color:var(--border)] py-3 first:border-t-0 first:pt-0"
                     >
                       <div className="flex flex-col gap-0.5">
                         <div className="text-[13.5px]">{a.title}</div>
@@ -72,9 +70,7 @@ export function Experience({ siteContent }: { siteContent: SiteContent }) {
                           </div>
                         ) : null}
                       </div>
-                      <div className="text-[11.5px] font-mono text-[color:var(--muted)]">
-                        {a.year}
-                      </div>
+                      <div className="mono">{a.year}</div>
                     </div>
                   ))}
                 </div>
@@ -89,7 +85,7 @@ export function Experience({ siteContent }: { siteContent: SiteContent }) {
                   {siteContent.talks.map((t) => (
                     <div
                       key={`${t.year}-${t.title}`}
-                      className="flex items-start justify-between gap-3 border-t border-[color:color-mix(in_srgb,var(--border)_70%,transparent)] py-3 first:border-t-0 first:pt-0"
+                      className="flex items-start justify-between gap-3 border-t border-[color:var(--border)] py-3 first:border-t-0 first:pt-0"
                     >
                       <div className="flex flex-col gap-0.5">
                         <div className="text-[13.5px]">{t.title}</div>
@@ -100,7 +96,7 @@ export function Experience({ siteContent }: { siteContent: SiteContent }) {
                         ) : null}
                         {t.link ? (
                           <a
-                            className="mt-0.5 text-[11.5px] text-[color:var(--accent)]"
+                            className="mt-0.5 text-[11.5px] text-[color:var(--accent)] underline-offset-4 hover:underline"
                             href={t.link}
                             target="_blank"
                             rel="noreferrer"
@@ -109,9 +105,7 @@ export function Experience({ siteContent }: { siteContent: SiteContent }) {
                           </a>
                         ) : null}
                       </div>
-                      <div className="text-[11.5px] font-mono text-[color:var(--muted)]">
-                        {t.year}
-                      </div>
+                      <div className="mono">{t.year}</div>
                     </div>
                   ))}
                 </div>

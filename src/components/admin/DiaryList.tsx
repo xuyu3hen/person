@@ -102,10 +102,8 @@ export function DiaryList() {
     <div className="flex flex-col gap-5">
       <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
-          <div className="text-[10px] uppercase tracking-[0.22em] text-[color:var(--muted)]">
-            Diary Studio
-          </div>
-          <div className="mt-1 text-xl font-semibold tracking-tight">日记</div>
+          <div className="pageMeta">Diary Studio</div>
+          <div className="mt-1 text-[20px] font-semibold tracking-[-0.02em]">日记</div>
           <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[color:var(--muted)]">
             <span>共 {stats.total} 篇</span>
             <span className="text-[color:var(--border)]">·</span>
@@ -127,7 +125,7 @@ export function DiaryList() {
       </div>
 
       <div className="card p-5">
-        <label className="flex items-center gap-2 rounded-full border border-[color:var(--border)] bg-[color:var(--panel)] px-4 py-2.5 text-sm">
+        <label className="input flex items-center gap-2 py-2">
           <Search size={14} className="text-[color:var(--muted)]" />
           <input
             className="w-full bg-transparent outline-none"
@@ -150,7 +148,7 @@ export function DiaryList() {
               return (
                 <div
                   key={entry.id}
-                  className="group flex items-start gap-4 rounded-2xl border border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--panel)_60%,transparent)] p-4 transition-colors hover:border-[color:color-mix(in_srgb,var(--accent)_35%,var(--border))]"
+                  className="group flex items-start gap-4 rounded-[6px] border border-[color:var(--border)] bg-[color:var(--panel)] p-4 transition-colors hover:border-[color:var(--border-strong)]"
                 >
                   <div className="w-[104px] shrink-0 text-xs text-[color:var(--muted)]">
                     <div className="font-mono">{entry.date}</div>
@@ -175,7 +173,7 @@ export function DiaryList() {
                         {entry.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-full border border-[color:var(--border)] px-2 py-0.5 text-[10px] font-mono text-[color:var(--muted)]"
+                            className="tag"
                           >
                             #{tag}
                           </span>
@@ -204,7 +202,7 @@ export function DiaryList() {
               );
             })
           ) : (
-            <div className="flex flex-col items-start gap-3 py-12">
+            <div className="flex flex-col items-start gap-3 rounded-[6px] border border-[color:var(--border)] p-8">
               <div className="text-sm text-[color:var(--muted)]">
                 {search ? "没有匹配的日记" : "还没有日记，写下第一篇吧。"}
               </div>

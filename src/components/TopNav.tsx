@@ -1,7 +1,8 @@
 "use client";
 
-import { Menu, X, Settings, Globe } from "lucide-react";
+import { Menu, X, Settings } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { useActiveSection } from "@/hooks/useActiveSection";
@@ -21,156 +22,158 @@ export function TopNav({ siteContent }: { siteContent: SiteContent }) {
   );
   const activeId = useActiveSection(ids);
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+  const isHome = pathname === "/";
 
   function onPick(id: SectionId) {
-    scrollToSection(id);
+    if (isHome) {
+      scrollToSection(id);
+    } else {
+      router.push(`/#${id}`);
+    }
     setOpen(false);
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[color:color-mix(in_srgb,var(--border)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--bg)_72%,transparent)] backdrop-blur-xl">
-      <div className="container h-16 flex items-center justify-between">
+    <header className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-[color:color-mix(in_srgb,var(--bg)_92%,transparent)] backdrop-blur-sm">
+      <div className="container flex h-14 items-center justify-between">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => onPick("home")}
-            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[color:color-mix(in_srgb,var(--accent)_26%,var(--border))] bg-[color:color-mix(in_srgb,var(--panel)_84%,transparent)] shadow-[0_0_0_1px_color-mix(in_srgb,var(--accent)_8%,transparent),0_14px_40px_rgba(2,6,23,0.25)] text-[10px] font-mono text-[color:var(--muted)] transition-all hover:-translate-y-0.5 hover:border-[color:color-mix(in_srgb,var(--accent)_40%,var(--border))] hover:text-[color:var(--text)]"
-            aria-label="回到首页"
+            className="text-[13px] font-semibold tracking-tight transition-colors hover:text-[color:var(--accent)]"
           >
-            v{pkg.version}
+            {siteContent.profile.name}
           </button>
-          <div className="flex flex-col leading-tight">
-            <div className="flex items-center gap-1.5 text-sm font-semibold tracking-tight">
-              <button onClick={() => onPick("home")} className="text-left transition-colors hover:text-[color:var(--accent)]">
-                {siteContent.profile.name}
-              </button>
-              <Globe size={14} className="animate-[spin_20s_linear_infinite] text-[color:var(--accent)]" />
-            </div>
-            <div className="cursor-pointer text-[11px] uppercase tracking-[0.22em] text-[color:var(--muted)] transition-colors hover:text-[color:var(--accent)]" onClick={() => onPick("home")}>
-              {siteContent.profile.tagline || "Build · Research · Journal"}
-            </div>
-          </div>
+          <span className="hidden text-[color:var(--faint)] sm:inline">/</span>
+          <span className="hidden text-[11px] uppercase tracking-[0.14em] text-[color:var(--muted)] sm:inline">
+            {siteContent.profile.tagline || "Build · Research · Journal"}
+          </span>
+          <span className="mono hidden lg:inline">v{pkg.version}</span>
         </div>
 
-        <nav className="hidden md:flex items-center gap-1 rounded-full border border-[color:color-mix(in_srgb,var(--border)_82%,transparent)] bg-[color:color-mix(in_srgb,var(--panel)_72%,transparent)] px-1.5 py-1.5 shadow-[0_12px_40px_rgba(2,6,23,0.18)]">
+        <nav className="hidden items-center gap-1 md:flex">
           {siteContent.nav.map((item) => {
-            const isActive = item.id === activeId;
+            const isActive = isHome && item.id === activeId;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onPick(item.id as SectionId)}
                 className={
-                  "px-3 py-1.5 text-[13px] rounded-full transition-all border " +
+                  "relative px-3 py-1.5 text-[13px] transition-colors " +
                   (isActive
-                    ? "border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_16%,transparent)] text-[color:var(--text)] shadow-[0_8px_20px_color-mix(in_srgb,var(--accent)_10%,transparent)]"
-                    : "border-transparent text-[color:var(--muted)] hover:text-[color:var(--text)] hover:bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)]")
+                    ? "text-[color:var(--text)] after:absolute after:inset-x-3 after:-bottom-[9px] after:h-px after:bg-[color:var(--accent)]"
+                    : "text-[color:var(--muted)] hover:text-[color:var(--text)]")
                 }
               >
                 {item.label}
               </button>
             );
           })}
+          <span className="mx-2 h-4 w-px bg-[color:var(--border)]" />
           <Link
             href="/timeline/"
-            className="px-3 py-1.5 text-[13px] rounded-full transition-colors border border-transparent text-[color:var(--muted)] hover:text-[color:var(--text)] hover:bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)]"
+            className="px-3 py-1.5 text-[13px] text-[color:var(--muted)] transition-colors hover:text-[color:var(--text)]"
           >
             时间流
           </Link>
           <Link
             href="/posts"
-            className="px-3 py-1.5 text-[13px] rounded-full transition-colors border border-transparent text-[color:var(--muted)] hover:text-[color:var(--text)] hover:bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)]"
+            className="px-3 py-1.5 text-[13px] text-[color:var(--muted)] transition-colors hover:text-[color:var(--text)]"
           >
             文章
           </Link>
           <Link
             href="/photos"
-            className="px-3 py-1.5 text-[13px] rounded-full transition-colors border border-transparent text-[color:var(--muted)] hover:text-[color:var(--text)] hover:bg-[color:color-mix(in_srgb,var(--surface)_100%,transparent)]"
+            className="px-3 py-1.5 text-[13px] text-[color:var(--muted)] transition-colors hover:text-[color:var(--text)]"
           >
             相册
           </Link>
           <Link
-              href="/admin"
-              target="_blank"
-              className="ml-2 flex items-center gap-1.5 rounded-full border border-[color:color-mix(in_srgb,var(--accent)_35%,var(--border))] px-3 py-2 text-sm text-[color:var(--accent)] transition-colors hover:bg-[color:color-mix(in_srgb,var(--accent)_18%,transparent)]"
-              title="进入后台"
-            >
-              <Settings size={14} />
-              后台
-            </Link>
-          <div className="w-2" />
-          <ThemeToggle />
+            href="/admin"
+            target="_blank"
+            className="ml-2 inline-flex items-center gap-1.5 px-2 py-1.5 text-[13px] text-[color:var(--muted)] transition-colors hover:text-[color:var(--text)]"
+            title="进入后台"
+          >
+            <Settings size={14} />
+            后台
+          </Link>
+          <div className="ml-2">
+            <ThemeToggle />
+          </div>
         </nav>
 
-        <div className="md:hidden flex items-center gap-2">
+        <div className="flex items-center gap-2 md:hidden">
           <ThemeToggle />
           <button
             type="button"
-            className="button"
+            className="button h-8 w-8 px-0"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? "关闭菜单" : "打开菜单"}
           >
-            {open ? <X size={18} /> : <Menu size={18} />}
+            {open ? <X size={16} /> : <Menu size={16} />}
           </button>
         </div>
       </div>
 
       {open ? (
-        <div className="md:hidden border-t border-[color:var(--border)] bg-[color:var(--bg)]">
-          <div className="container py-3 flex flex-col gap-1">
+        <div className="border-t border-[color:var(--border)] bg-[color:var(--bg)] md:hidden">
+          <div className="container flex flex-col py-3">
             {siteContent.nav.map((item) => {
-              const isActive = item.id === activeId;
+              const isActive = isHome && item.id === activeId;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => onPick(item.id as SectionId)}
                   className={
-                    "flex items-center justify-between rounded-xl px-4 py-3 text-sm border transition-colors " +
+                    "flex items-center justify-between border-b border-[color:var(--border)] py-3 text-left text-[13px] last:border-b-0 " +
                     (isActive
-                      ? "border-[color:color-mix(in_srgb,var(--accent)_35%,var(--border))] bg-[color:var(--panel)]"
-                      : "border-transparent hover:border-[color:var(--border)] hover:bg-[color:var(--panel)]")
+                      ? "text-[color:var(--text)]"
+                      : "text-[color:var(--muted)]")
                   }
                 >
                   <span>{item.label}</span>
-                  <span className="text-xs text-[color:var(--muted)]">#{item.id}</span>
+                  <span className="mono">#{item.id}</span>
                 </button>
               );
             })}
             <Link
               href="/timeline/"
-              className="flex items-center justify-between rounded-xl border border-transparent px-4 py-3 text-sm transition-colors hover:border-[color:var(--border)] hover:bg-[color:var(--panel)]"
+              className="flex items-center justify-between border-b border-[color:var(--border)] py-3 text-[13px] text-[color:var(--muted)]"
               onClick={() => setOpen(false)}
             >
               <span>时间流</span>
-              <span className="text-xs text-[color:var(--muted)]">日记 + 笔记</span>
+              <span className="mono">日记 + 笔记</span>
             </Link>
             <Link
               href="/posts"
-              className="flex items-center justify-between rounded-xl border border-transparent px-4 py-3 text-sm transition-colors hover:border-[color:var(--border)] hover:bg-[color:var(--panel)]"
+              className="flex items-center justify-between border-b border-[color:var(--border)] py-3 text-[13px] text-[color:var(--muted)]"
               onClick={() => setOpen(false)}
             >
               <span>文章</span>
-              <span className="text-xs text-[color:var(--muted)]">公开笔记</span>
+              <span className="mono">公开笔记</span>
             </Link>
             <Link
               href="/photos"
-              className="flex items-center justify-between rounded-xl border border-transparent px-4 py-3 text-sm transition-colors hover:border-[color:var(--border)] hover:bg-[color:var(--panel)]"
+              className="flex items-center justify-between border-b border-[color:var(--border)] py-3 text-[13px] text-[color:var(--muted)]"
               onClick={() => setOpen(false)}
             >
               <span>相册</span>
-              <span className="text-xs text-[color:var(--muted)]">照片集</span>
+              <span className="mono">照片集</span>
             </Link>
             <Link
               href="/admin"
-              className="flex items-center justify-between rounded-xl border border-[color:color-mix(in_srgb,var(--accent)_32%,var(--border))] px-4 py-3 text-sm text-[color:var(--accent)] transition-colors hover:bg-[color:color-mix(in_srgb,var(--accent)_12%,transparent)]"
+              className="flex items-center justify-between py-3 text-[13px] text-[color:var(--muted)]"
               onClick={() => setOpen(false)}
             >
-              <span className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-2">
                 <Settings size={14} />
                 后台
               </span>
-              <span className="text-xs">控制台</span>
+              <span className="mono">控制台</span>
             </Link>
           </div>
         </div>
@@ -178,4 +181,3 @@ export function TopNav({ siteContent }: { siteContent: SiteContent }) {
     </header>
   );
 }
-
