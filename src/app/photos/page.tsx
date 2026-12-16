@@ -77,8 +77,8 @@ export default async function PhotosPage() {
                 <div className="pageMeta">Photo Albums</div>
                 <h1 className="pageTitle">相册</h1>
               </div>
-              <Link href="/posts" className="button">
-                浏览文章
+              <Link href="/timeline/" className="button">
+                浏览时间流
               </Link>
             </div>
             <p className="pageLead">

@@ -75,15 +75,6 @@ export function Projects({ siteContent }: { siteContent: SiteContent }) {
             title="开源项目"
             description={siteContent.projectsSection.description}
           />
-          <a
-            className="button shrink-0"
-            href={siteContent.socials.find((x) => x.label === "GitHub")?.href}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <ArrowUpRight size={14} />
-            <span>GitHub</span>
-          </a>
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">

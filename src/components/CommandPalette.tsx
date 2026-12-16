@@ -66,14 +66,14 @@ export function CommandPalette() {
       keywords: ["diary", "日记", "日常", "记录"],
     },
     {
-      id: "posts",
-      label: "文章列表",
-      description: "浏览所有文章",
+      id: "timeline",
+      label: "时间流",
+      description: "日记、笔记与文章",
       icon: <FileText size={16} />,
       action: () => {
-        router.push("/posts");
+        router.push("/timeline/");
       },
-      keywords: ["posts", "文章", "blog", "博客"],
+      keywords: ["timeline", "时间流", "文章", "笔记", "日记", "posts", "blog"],
     },
     {
       id: "photos",

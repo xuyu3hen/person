@@ -2,13 +2,36 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import { MarkdownContent } from "@/components/MarkdownContent";
 import { countChars, getMoodInfo, getWeatherInfo, readingMinutes } from "@/lib/diary";
 import { formatDay, formatMonth, toDayKey } from "@/lib/date-format";
-import type { FeedItem } from "@/lib/feed";
+import { normalizeFeedFilter, type FeedFilter, type FeedItem } from "@/lib/feed";
+
+const FILTERS: { key: FeedFilter; label: string }[] = [
+  { key: "all", label: "全部" },
+  { key: "diary", label: "日记" },
+  { key: "note", label: "笔记" },
+  { key: "article", label: "文章" },
+  { key: "photo", label: "照片" },
+];
+
+const FILTER_EVENT = "timeline-filter-change";
+
+function subscribeFilter(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  window.addEventListener(FILTER_EVENT, callback);
+  return () => {
+    window.removeEventListener("popstate", callback);
+    window.removeEventListener(FILTER_EVENT, callback);
+  };
+}
+
+function readFilter() {
+  return normalizeFeedFilter(new URLSearchParams(window.location.search).get("type"));
+}
 
 function PhotoGrid({
   photos,
@@ -77,8 +100,10 @@ function FeedCard({
   const [expanded, setExpanded] = useState(false);
   const moodInfo = getMoodInfo(item.mood);
   const weatherInfo = getWeatherInfo(item.weather);
-  const collapsible = countChars(item.content) > 160;
   const isDiary = item.type === "diary";
+  const isArticle = item.type === "article";
+  const typeLabel = isDiary ? "日记" : isArticle ? "文章" : "笔记";
+  const collapsible = !isArticle && countChars(item.content) > 160;
 
   return (
     <article className="border-t border-[color:var(--border)] py-6 first:border-t-0 first:pt-0">
@@ -87,7 +112,7 @@ function FeedCard({
           {authorName}
         </span>
         <span className="text-[color:var(--faint)]">·</span>
-        <span className="badge">{isDiary ? "日记" : "笔记"}</span>
+        <span className="badge">{typeLabel}</span>
         <span className="mono">{formatDay(item.date)}</span>
         {item.time ? <span className="mono text-[color:var(--faint)]">{item.time}</span> : null}
         <span className="ml-auto flex items-center gap-2 text-[11.5px] text-[color:var(--muted)]">
@@ -100,31 +125,46 @@ function FeedCard({
       </div>
 
       <h3 className="mt-3 text-[16.5px] font-semibold leading-7 tracking-[-0.01em]">
-        {isDiary ? (
-          item.title
-        ) : (
+        {isArticle ? (
           <Link
             href={`/posts/${item.id}/`}
             className="underline-offset-4 transition-colors hover:text-[color:var(--accent)] hover:underline"
           >
             {item.title}
           </Link>
+        ) : (
+          item.title
         )}
       </h3>
 
-      <div className="relative mt-2">
-        <div
-          className={
-            "text-[14px] leading-7 text-[color:color-mix(in_srgb,var(--text)_90%,var(--muted))] " +
-            (expanded || !collapsible ? "" : "max-h-[168px] overflow-hidden")
-          }
-        >
-          <MarkdownContent content={item.content} />
+      {isArticle ? (
+        <>
+          <p className="mt-2 text-[14px] leading-7 text-[color:color-mix(in_srgb,var(--text)_90%,var(--muted))]">
+            {item.summary || "（暂无摘要）"}
+          </p>
+          <Link
+            href={`/posts/${item.id}/`}
+            className="mt-3 inline-flex items-center gap-1 text-[12px] text-[color:var(--accent)] underline-offset-4 hover:underline"
+          >
+            阅读全文
+            <span aria-hidden>→</span>
+          </Link>
+        </>
+      ) : (
+        <div className="relative mt-2">
+          <div
+            className={
+              "text-[14px] leading-7 text-[color:color-mix(in_srgb,var(--text)_90%,var(--muted))] " +
+              (expanded || !collapsible ? "" : "max-h-[168px] overflow-hidden")
+            }
+          >
+            <MarkdownContent content={item.content} />
+          </div>
+          {!expanded && collapsible ? (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[color:var(--bg)] to-transparent" />
+          ) : null}
         </div>
-        {!expanded && collapsible ? (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[color:var(--bg)] to-transparent" />
-        ) : null}
-      </div>
+      )}
 
       {collapsible ? (
         <button
@@ -152,7 +192,7 @@ function FeedCard({
           </div>
         ) : (
           <span className="text-[11.5px] text-[color:var(--muted)]">
-            {isDiary ? "日记" : "笔记"}
+            {typeLabel}
             {item.photos.length ? ` · ${item.photos.length} 张照片` : ""}
           </span>
         )}
@@ -167,31 +207,60 @@ function FeedCard({
 export function TimelineFeed({
   items,
   authorName,
+  initialType = "all",
 }: {
   items: FeedItem[];
   authorName: string;
+  initialType?: FeedFilter;
 }) {
   const [lightbox, setLightbox] = useState<{ photos: string[]; index: number } | null>(
     null
   );
+  const filter = useSyncExternalStore(subscribeFilter, readFilter, () => initialType);
+
+  function selectFilter(next: FeedFilter) {
+    const url = new URL(window.location.href);
+    if (next === "all") url.searchParams.delete("type");
+    else url.searchParams.set("type", next);
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    window.dispatchEvent(new Event(FILTER_EVENT));
+  }
+
+  const counts = useMemo(
+    () => ({
+      all: items.length,
+      diary: items.filter((item) => item.type === "diary").length,
+      note: items.filter((item) => item.type === "note").length,
+      article: items.filter((item) => item.type === "article").length,
+      photo: items.filter((item) => item.photos.length > 0).length,
+    }),
+    [items]
+  );
+
+  const visibleItems = useMemo(() => {
+    if (filter === "all") return items;
+    if (filter === "photo") return items.filter((item) => item.photos.length > 0);
+    return items.filter((item) => item.type === filter);
+  }, [filter, items]);
 
   const groups = useMemo(() => {
     const map = new Map<string, FeedItem[]>();
-    items.forEach((item) => {
+    visibleItems.forEach((item) => {
       const key = toDayKey(item.date).slice(0, 7) || "unknown";
       const list = map.get(key) ?? [];
       list.push(item);
       map.set(key, list);
     });
     return Array.from(map.entries());
-  }, [items]);
+  }, [visibleItems]);
 
   const stats = useMemo(() => {
-    const diaryCount = items.filter((item) => item.type === "diary").length;
-    const noteCount = items.filter((item) => item.type === "note").length;
-    const photoCount = items.reduce((sum, item) => sum + item.photos.length, 0);
-    return { diaryCount, noteCount, photoCount };
-  }, [items]);
+    const diaryCount = visibleItems.filter((item) => item.type === "diary").length;
+    const noteCount = visibleItems.filter((item) => item.type === "note").length;
+    const articleCount = visibleItems.filter((item) => item.type === "article").length;
+    const photoCount = visibleItems.reduce((sum, item) => sum + item.photos.length, 0);
+    return { diaryCount, noteCount, articleCount, photoCount };
+  }, [visibleItems]);
 
   function step(delta: number) {
     setLightbox((prev) => {
@@ -206,19 +275,39 @@ export function TimelineFeed({
       <div className="pageHeader border-b-0 pb-8">
         <div className="pageMeta">Timeline</div>
         <h1 className="pageTitle">时间流</h1>
-        <p className="pageLead">{authorName}的日记与笔记，按时间倒序汇在一处。</p>
+        <p className="pageLead">{authorName}的日记、笔记与文章，按时间倒序汇在一处。</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[color:var(--border)] pt-4 text-[12px] text-[color:var(--muted)]">
           <span>
-            <span className="text-[color:var(--text)]">{items.length}</span> 条记录
+            <span className="text-[color:var(--text)]">{visibleItems.length}</span> 条记录
           </span>
           <span>{stats.diaryCount} 日记</span>
           <span>{stats.noteCount} 笔记</span>
+          <span>{stats.articleCount} 文章</span>
           <span>{stats.photoCount} 张照片</span>
         </div>
       </div>
 
+      <div className="mx-auto mt-5 max-w-3xl">
+        <div className="seg flex-wrap" role="group" aria-label="按类型筛选">
+          {FILTERS.map((option) => (
+            <button
+              key={option.key}
+              type="button"
+              aria-pressed={filter === option.key}
+              className={`segItem ${filter === option.key ? "segItemActive" : ""}`}
+              onClick={() => selectFilter(option.key)}
+            >
+              {option.label}
+              <span className="ml-1.5 font-mono text-[10.5px] text-[color:var(--faint)]">
+                {counts[option.key]}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {groups.length ? (
-        <div className="mx-auto mt-4 flex max-w-3xl flex-col gap-10">
+        <div className="mx-auto mt-6 flex max-w-3xl flex-col gap-10">
           {groups.map(([month, monthItems]) => {
             return (
               <section key={month} className="flex flex-col">
@@ -245,7 +334,9 @@ export function TimelineFeed({
         </div>
       ) : (
         <div className="empty mx-auto mt-6 max-w-3xl">
-          还没有公开的记录，去后台写下第一篇吧。
+          {filter === "all"
+            ? "还没有公开的记录，去后台写下第一篇吧。"
+            : "这个分类下还没有记录。"}
         </div>
       )}
 

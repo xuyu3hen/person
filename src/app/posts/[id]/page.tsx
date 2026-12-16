@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { Footer } from "@/components/Footer";
+import { MarkdownContent } from "@/components/MarkdownContent";
 import { TopNav } from "@/components/TopNav";
 import { formatDayTime } from "@/lib/date-format";
 import { ensureSchema, getSql } from "@/lib/db";
@@ -43,17 +44,17 @@ export default async function PostDetailPage({ params }: PageProps) {
         <div className="container pb-20">
           <div className="pt-8">
             <Link
-              href="/posts"
+              href="/timeline/?type=article"
               className="inline-flex items-center gap-1.5 text-[12px] text-[color:var(--muted)] underline-offset-4 transition-colors hover:text-[color:var(--text)] hover:underline"
             >
               <ArrowLeft size={13} />
-              返回文章列表
+              返回时间流
             </Link>
           </div>
 
           <article className="mx-auto max-w-3xl">
             <header className="pageHeader">
-              <div className="pageMeta">Note</div>
+              <div className="pageMeta">Article</div>
               <h1 className="pageTitle">{title}</h1>
               <div className="mono">
                 发布于 {formatDayTime(createdAt)} · 更新于 {formatDayTime(updatedAt)}
@@ -70,7 +71,7 @@ export default async function PostDetailPage({ params }: PageProps) {
             </header>
 
             <div className="prose mt-8">
-              <pre className="whitespace-pre-wrap break-words font-sans">{content}</pre>
+              <MarkdownContent content={content} />
             </div>
           </article>
         </div>

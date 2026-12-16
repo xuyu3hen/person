@@ -5,7 +5,13 @@ import { TimelineFeed } from "@/components/TimelineFeed";
 import { TopNav } from "@/components/TopNav";
 import { ensureSchema, getSql } from "@/lib/db";
 import type { DiaryEntry } from "@/lib/diary";
-import { diaryToFeedItem, noteToFeedItem, sortFeedItems, type FeedItem } from "@/lib/feed";
+import {
+  diaryToFeedItem,
+  normalizeFeedFilter,
+  noteToFeedItem,
+  sortFeedItems,
+  type FeedItem,
+} from "@/lib/feed";
 import { getSiteContentSafe } from "@/lib/site-content";
 
 export const runtime = "nodejs";
@@ -13,10 +19,18 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "时间流",
-  description: "日记与笔记混合的时间流，像微博一样记录生活碎片。",
+  description: "日记、笔记与文章的时间流，按天倒序汇在一处。",
 };
 
-export default async function TimelinePage() {
+type PageProps = {
+  searchParams: Promise<{ type?: string | string[] }>;
+};
+
+export default async function TimelinePage({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const initialType = normalizeFeedFilter(
+    Array.isArray(params.type) ? params.type[0] : params.type
+  );
   const siteContent = (await getSiteContentSafe()).content;
 
   let items: FeedItem[] = [];
@@ -58,14 +72,17 @@ export default async function TimelinePage() {
 
     const noteItems = noteResult.rows.map((row) => {
       const r = row as Record<string, unknown>;
-      return noteToFeedItem({
-        id: String(r.id),
-        title: String(r.title),
-        content: String(r.content),
-        tags: Array.isArray(r.tags) ? (r.tags as string[]) : [],
-        entryDate: r.entry_date ? String(r.entry_date) : null,
-        createdAt: String(r.created_at),
-      });
+      return noteToFeedItem(
+        {
+          id: String(r.id),
+          title: String(r.title),
+          content: String(r.content),
+          tags: Array.isArray(r.tags) ? (r.tags as string[]) : [],
+          entryDate: r.entry_date ? String(r.entry_date) : null,
+          createdAt: String(r.created_at),
+        },
+        "article"
+      );
     });
 
     items = sortFeedItems([...diaryItems, ...noteItems]);
@@ -77,7 +94,11 @@ export default async function TimelinePage() {
     <div className="appShell flex min-h-[100svh] flex-col">
       <TopNav siteContent={siteContent} />
       <main className="flex-1">
-        <TimelineFeed items={items} authorName={siteContent.profile.name} />
+        <TimelineFeed
+          items={items}
+          authorName={siteContent.profile.name}
+          initialType={initialType}
+        />
       </main>
       <Footer siteContent={siteContent} />
     </div>
