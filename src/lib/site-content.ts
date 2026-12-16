@@ -29,23 +29,8 @@ export type HeroContent = {
 };
 
 export type AboutContent = {
-  description: string;
-  systemLabel: string;
-  tags: string[];
   mbti: string;
   mbtiLabel: string;
-};
-
-export type ResearchStat = {
-  label: string;
-  value: number;
-};
-
-export type ResearchSectionContent = {
-  stats: ResearchStat[];
-  methodologyTitle: string;
-  methodologyDescription: string;
-  methodologyTags: string[];
 };
 
 export type ProjectsSectionContent = {
@@ -85,7 +70,6 @@ export type SiteContent = {
   socials: SocialLink[];
   hero: HeroContent;
   about: AboutContent;
-  researchSection: ResearchSectionContent;
   projectsSection: ProjectsSectionContent;
   projects: Project[];
   experienceSection: ExperienceSectionContent;
@@ -143,29 +127,8 @@ export const defaultSiteContent: SiteContent = {
     },
   },
   about: {
-    description: "AI Agent 工程师，专注于 AI Agent 应用设计与业务系统工程化。工作之余坚持健身减脂，规律生活，持续迭代。",
-    systemLabel: "System Mindset",
-    tags: ["AI Agent", "LLM", "工程化", "健身减脂中", "规律生活"],
     mbti: "INTJ",
     mbtiLabel: "Architect · 建筑师",
-  },
-  researchSection: {
-    stats: [
-      { label: "AI Agent", value: 85 },
-      { label: "LLM 应用", value: 80 },
-      { label: "前端/全栈", value: 75 },
-      { label: "工程化/CI", value: 78 },
-    ],
-    methodologyTitle: "方法论",
-    methodologyDescription:
-      "从真实业务场景出发拆解问题：任务编排、工具调用、上下文工程与评测迭代，让智能体稳定可控、持续演进。",
-    methodologyTags: [
-      "Agent Design",
-      "Tool Use",
-      "Context Engineering",
-      "Evaluation",
-      "Automation",
-    ],
   },
   projectsSection: {
     description: "精选项目卡片，包含技术栈与 Repo / Demo 入口。",
@@ -301,24 +264,6 @@ function normalizeAwardsOrTalks(value: unknown, fallbackItems: AwardOrTalk[]): A
   });
 }
 
-function normalizeResearchStats(value: unknown): ResearchStat[] {
-  if (!Array.isArray(value)) return defaultSiteContent.researchSection.stats;
-  return value.map((item, index) => {
-    const fallback = defaultSiteContent.researchSection.stats[index] ?? {
-      label: "",
-      value: 0,
-    };
-    const row = isRecord(item) ? item : {};
-    return {
-      label: stringOrFallback(row.label, fallback.label),
-      value:
-        typeof row.value === "number" && Number.isFinite(row.value)
-          ? Math.max(0, Math.min(100, row.value))
-          : fallback.value,
-    };
-  });
-}
-
 function normalizeHeroMetric(value: unknown, fallback: HeroMetric): HeroMetric {
   const row = isRecord(value) ? value : {};
   return {
@@ -332,7 +277,6 @@ export function normalizeSiteContent(value: unknown): SiteContent {
   const profile = isRecord(row.profile) ? row.profile : {};
   const hero = isRecord(row.hero) ? row.hero : {};
   const about = isRecord(row.about) ? row.about : {};
-  const researchSection = isRecord(row.researchSection) ? row.researchSection : {};
   const projectsSection = isRecord(row.projectsSection) ? row.projectsSection : {};
   const experienceSection = isRecord(row.experienceSection) ? row.experienceSection : {};
   const contactSection = isRecord(row.contactSection) ? row.contactSection : {};
@@ -363,26 +307,8 @@ export function normalizeSiteContent(value: unknown): SiteContent {
       stack: normalizeHeroMetric(hero.stack, defaultSiteContent.hero.stack),
     },
     about: {
-      description: stringOrFallback(about.description, defaultSiteContent.about.description),
-      systemLabel: stringOrFallback(about.systemLabel, defaultSiteContent.about.systemLabel),
-      tags: stringArrayOrFallback(about.tags, defaultSiteContent.about.tags),
       mbti: stringOrFallback(about.mbti, defaultSiteContent.about.mbti),
       mbtiLabel: stringOrFallback(about.mbtiLabel, defaultSiteContent.about.mbtiLabel),
-    },
-    researchSection: {
-      stats: normalizeResearchStats(researchSection.stats),
-      methodologyTitle: stringOrFallback(
-        researchSection.methodologyTitle,
-        defaultSiteContent.researchSection.methodologyTitle
-      ),
-      methodologyDescription: stringOrFallback(
-        researchSection.methodologyDescription,
-        defaultSiteContent.researchSection.methodologyDescription
-      ),
-      methodologyTags: stringArrayOrFallback(
-        researchSection.methodologyTags,
-        defaultSiteContent.researchSection.methodologyTags
-      ),
     },
     projectsSection: {
       description: stringOrFallback(

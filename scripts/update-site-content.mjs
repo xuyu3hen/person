@@ -85,31 +85,8 @@ const projects = [
 ];
 
 const about = {
-  description:
-    "AI Agent 工程师，专注于 AI Agent 应用设计与业务系统工程化。工作之余坚持健身减脂，规律生活，持续迭代。",
-  systemLabel: "System Mindset",
-  tags: ["AI Agent", "LLM", "工程化", "健身减脂中", "规律生活"],
   mbti: "INTJ",
   mbtiLabel: "Architect · 建筑师",
-};
-
-const researchSection = {
-  stats: [
-    { label: "AI Agent", value: 85 },
-    { label: "LLM 应用", value: 80 },
-    { label: "前端/全栈", value: 75 },
-    { label: "工程化/CI", value: 78 },
-  ],
-  methodologyTitle: "方法论",
-  methodologyDescription:
-    "从真实业务场景出发拆解问题：任务编排、工具调用、上下文工程与评测迭代，让智能体稳定可控、持续演进。",
-  methodologyTags: [
-    "Agent Design",
-    "Tool Use",
-    "Context Engineering",
-    "Evaluation",
-    "Automation",
-  ],
 };
 
 const heroPatch = {
@@ -145,10 +122,6 @@ const merged = {
   awards: [],
   talks: [],
   about: { ...(existing.about ?? {}), ...about },
-  researchSection: {
-    ...(existing.researchSection ?? {}),
-    ...researchSection,
-  },
   hero: {
     ...(existing.hero ?? {}),
     description: heroPatch.description,
