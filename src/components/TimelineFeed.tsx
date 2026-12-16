@@ -5,13 +5,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
-import {
-  countChars,
-  formatDiaryDate,
-  getMoodInfo,
-  getWeatherInfo,
-  readingMinutes,
-} from "@/lib/diary";
+import { countChars, getMoodInfo, getWeatherInfo, readingMinutes } from "@/lib/diary";
+import { formatDay, formatMonth, toDayKey } from "@/lib/date-format";
 import type { FeedItem } from "@/lib/feed";
 
 function renderInline(text: string) {
@@ -153,8 +148,8 @@ function FeedCard({
         </span>
         <span className="text-[color:var(--faint)]">·</span>
         <span className="badge">{isDiary ? "日记" : "笔记"}</span>
-        <span className="mono">{formatDiaryDate(item.date)}</span>
-        {item.time ? <span className="mono">{item.time}</span> : null}
+        <span className="mono">{formatDay(item.date)}</span>
+        {item.time ? <span className="mono text-[color:var(--faint)]">{item.time}</span> : null}
         <span className="ml-auto flex items-center gap-2 text-[11.5px] text-[color:var(--muted)]">
           {weatherInfo ? <span>{weatherInfo.label}</span> : null}
           {weatherInfo && moodInfo ? (
@@ -217,7 +212,8 @@ function FeedCard({
           </div>
         ) : (
           <span className="text-[11.5px] text-[color:var(--muted)]">
-            {item.photos.length ? `${item.photos.length} 张照片` : "生活碎片"}
+            {isDiary ? "日记" : "笔记"}
+            {item.photos.length ? ` · ${item.photos.length} 张照片` : ""}
           </span>
         )}
         <span className="ml-auto text-[11px] text-[color:var(--faint)]">
@@ -242,7 +238,7 @@ export function TimelineFeed({
   const groups = useMemo(() => {
     const map = new Map<string, FeedItem[]>();
     items.forEach((item) => {
-      const key = item.date.slice(0, 7);
+      const key = toDayKey(item.date).slice(0, 7) || "unknown";
       const list = map.get(key) ?? [];
       list.push(item);
       map.set(key, list);
@@ -268,11 +264,9 @@ export function TimelineFeed({
   return (
     <div className="container pb-20">
       <div className="pageHeader border-b-0 pb-8">
-        <div className="pageMeta">Daily Notes</div>
-        <h1 className="pageTitle">{authorName}的时间流</h1>
-        <p className="pageLead">
-          日记和笔记本质是一回事，这里按时间倒序统一呈现：心情、天气、照片和零散的想法。
-        </p>
+        <div className="pageMeta">Timeline</div>
+        <h1 className="pageTitle">时间流</h1>
+        <p className="pageLead">{authorName}的日记与笔记，按时间倒序汇在一处。</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[color:var(--border)] pt-4 text-[12px] text-[color:var(--muted)]">
           <span>
             <span className="text-[color:var(--text)]">{items.length}</span> 条记录
@@ -286,12 +280,11 @@ export function TimelineFeed({
       {groups.length ? (
         <div className="mx-auto mt-4 flex max-w-3xl flex-col gap-10">
           {groups.map(([month, monthItems]) => {
-            const [year, mon] = month.split("-");
             return (
               <section key={month} className="flex flex-col">
                 <div className="flex items-baseline gap-3">
                   <span className="mono text-[color:var(--text)]">
-                    {year} 年 {Number(mon)} 月
+                    {month === "unknown" ? "未标注月份" : formatMonth(monthItems[0]?.date)}
                   </span>
                   <span className="h-px flex-1 bg-[color:var(--border)]" />
                   <span className="mono">{monthItems.length} 条</span>

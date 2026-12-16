@@ -25,12 +25,14 @@ export default async function TimelinePage() {
     const sql = getSql();
     const [diaryResult, noteResult] = await Promise.all([
       sql`
-        SELECT id, date, title, content, mood, weather, tags, photos, created_at, updated_at
+        SELECT id, to_char(date, 'YYYY-MM-DD') AS date, title, content, mood, weather, tags, photos, created_at, updated_at
         FROM journal_diary
         ORDER BY date DESC;
       `,
       sql`
-        SELECT id, title, content, tags, created_at
+        SELECT id, title, content, tags,
+          COALESCE(to_char(entry_date, 'YYYY-MM-DD'), to_char(created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD')) AS entry_date,
+          created_at
         FROM journal_notes
         WHERE visibility = 'public'
         ORDER BY created_at DESC;
@@ -61,6 +63,7 @@ export default async function TimelinePage() {
         title: String(r.title),
         content: String(r.content),
         tags: Array.isArray(r.tags) ? (r.tags as string[]) : [],
+        entryDate: r.entry_date ? String(r.entry_date) : null,
         createdAt: String(r.created_at),
       });
     });

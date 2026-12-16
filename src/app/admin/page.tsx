@@ -35,6 +35,7 @@ const SiteContentTab = dynamic(
   () => import("@/components/admin/SiteContentTab").then((m) => m.SiteContentTab),
   { ssr: false, loading: () => <SectionSkeleton label="站点内容加载中…" rows={5} /> }
 );
+import { formatDay, formatDayTime } from "@/lib/date-format";
 import type { DiaryEntry } from "@/lib/diary";
 
 import {
@@ -1038,7 +1039,7 @@ export default function AdminPage() {
                                 </span>
                               </div>
                               <div className="mt-1 font-mono text-[10.5px] text-[color:var(--muted)]">
-                                {item.date || "无日期"} · {item.meta}
+                                {formatDay(item.date) || formatDay(item.timestamp)} · {item.meta}
                               </div>
                               {item.tags.length ? (
                                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -1091,7 +1092,7 @@ export default function AdminPage() {
                       &lt; 上一月
                     </button>
                     <div className="text-[13.5px] font-medium tracking-tight">
-                      {format(calendarMonth, "yyyy年 MM月")}
+                      {format(calendarMonth, "yyyy.MM")}
                     </div>
                     <button
                       type="button"
@@ -1205,7 +1206,7 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <div className="mt-1 mono">
-                  {new Date(viewingNote.createdAt).toLocaleString()}
+                  {formatDayTime(viewingNote.createdAt)}
                 </div>
                 <div className="mt-4 max-h-[68vh] overflow-y-auto rounded-[6px] border border-[color:var(--border)] bg-[color:var(--panel)] p-4">
                   <pre className="whitespace-pre-wrap break-words font-sans text-[14px] leading-[1.8]">

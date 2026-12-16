@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Footer } from "@/components/Footer";
 import { TopNav } from "@/components/TopNav";
+import { formatDay } from "@/lib/date-format";
 import { ensureSchema, getSql } from "@/lib/db";
 import { getSiteContentSafe } from "@/lib/site-content";
 
@@ -66,7 +67,7 @@ export default async function PostsPage() {
                     ) : null}
                   </div>
                   <div className="mono shrink-0">
-                    {p.createdAt.toLocaleDateString()}
+                    {formatDay(p.createdAt)}
                   </div>
                 </Link>
               ))

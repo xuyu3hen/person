@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
+import { formatDay } from "@/lib/date-format";
+
 import { SectionHeader } from "./SectionHeader";
 
 type PublicNote = {
@@ -32,7 +34,7 @@ export function PublicNotesPreview({ notes }: { notes?: PublicNote[] }) {
                 className="card flex flex-col p-6 transition-colors hover:border-[color:var(--border-strong)]"
               >
                 <div className="pageMeta">
-                  {new Date(note.createdAt).toLocaleDateString()}
+                  {formatDay(note.createdAt)}
                 </div>
                 <div className="mt-3 text-[16px] font-semibold tracking-[-0.01em]">
                   {note.title}
