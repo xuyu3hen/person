@@ -2,6 +2,7 @@
  
 import { useEffect, useState } from "react";
 
+import { parseLooseJson } from "@/lib/tolerant-json";
 import type { SiteContent } from "@/lib/site-content";
 
 type SiteContentResponse = {
@@ -18,6 +19,18 @@ type JsonEditors = {
   awards: string;
   talks: string;
 };
+
+type JsonKey = keyof JsonEditors;
+
+const JSON_FIELDS: { key: JsonKey; label: string }[] = [
+  { key: "nav", label: "导航" },
+  { key: "socials", label: "社交链接" },
+  { key: "heroCarouselTexts", label: "Hero 轮播文案" },
+  { key: "projects", label: "项目列表" },
+  { key: "experience", label: "履历列表" },
+  { key: "awards", label: "荣誉列表" },
+  { key: "talks", label: "报告列表" },
+];
 
 const inputClass = "input";
 const textareaClass = "textarea min-h-[160px] font-mono";
@@ -42,15 +55,6 @@ function formatError(e: unknown) {
   return e instanceof Error ? e.message : "Unknown error";
 }
 
-function parseJsonField<T>(label: string, raw: string): T {
-  try {
-    return JSON.parse(raw) as T;
-  } catch (e: unknown) {
-    const reason = e instanceof Error ? e.message : "Invalid JSON";
-    throw new Error(`${label} JSON 解析失败：${reason}`);
-  }
-}
-
 function Field({
   label,
   children,
@@ -63,6 +67,55 @@ function Field({
       <span className="text-sm font-medium">{label}</span>
       {children}
     </label>
+  );
+}
+
+function JsonField({
+  fieldKey,
+  label,
+  value,
+  error,
+  disabled,
+  onChange,
+  onFormat,
+}: {
+  fieldKey: JsonKey;
+  label: string;
+  value: string;
+  error?: string;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+  onFormat: () => void;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={`site-json-${fieldKey}`} className="text-sm font-medium">
+          {label} JSON
+        </label>
+        <button
+          type="button"
+          className="button px-2 py-1 text-[11px]"
+          onClick={onFormat}
+          disabled={disabled}
+        >
+          格式化
+        </button>
+      </div>
+      <textarea
+        id={`site-json-${fieldKey}`}
+        className={`${textareaClass} ${
+          error ? "border-[color:var(--danger)]" : ""
+        }`}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        spellCheck={false}
+        disabled={disabled}
+      />
+      {error ? (
+        <div className="text-[11.5px] leading-5 text-[color:var(--danger)]">{error}</div>
+      ) : null}
+    </div>
   );
 }
 
@@ -89,6 +142,7 @@ function Panel({
 export function SiteContentTab({ active }: { active: boolean }) {
   const [draft, setDraft] = useState<SiteContent | null>(null);
   const [jsonEditors, setJsonEditors] = useState<JsonEditors | null>(null);
+  const [jsonErrors, setJsonErrors] = useState<Partial<Record<JsonKey, string>>>({});
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
@@ -149,6 +203,53 @@ export function SiteContentTab({ active }: { active: boolean }) {
     );
   }
 
+  function setFieldError(key: JsonKey, message?: string) {
+    setJsonErrors((prev) => {
+      const next = { ...prev };
+      if (message) next[key] = message;
+      else delete next[key];
+      return next;
+    });
+  }
+
+  function formatField(key: JsonKey) {
+    if (!jsonEditors) return;
+    const label = JSON_FIELDS.find((field) => field.key === key)?.label ?? key;
+    const result = parseLooseJson(jsonEditors[key]);
+    if (!result.ok) {
+      setFieldError(key, `${label}：${result.message}`);
+      setStatus(`格式化失败：${label} ${result.message}`);
+      return;
+    }
+    setJsonEditors((prev) => (prev ? { ...prev, [key]: result.normalized } : prev));
+    setFieldError(key);
+    setStatus(`${label} 已格式化为标准 JSON`);
+  }
+
+  function formatAllFields() {
+    if (!jsonEditors) return;
+    const nextEditors = { ...jsonEditors };
+    const errors: Partial<Record<JsonKey, string>> = {};
+    let formatted = 0;
+    for (const field of JSON_FIELDS) {
+      const result = parseLooseJson(nextEditors[field.key]);
+      if (result.ok) {
+        nextEditors[field.key] = result.normalized;
+        formatted += 1;
+      } else {
+        errors[field.key] = `${field.label}：${result.message}`;
+      }
+    }
+    setJsonEditors(nextEditors);
+    setJsonErrors(errors);
+    const failed = Object.keys(errors).length;
+    setStatus(
+      failed
+        ? `已格式化 ${formatted} 个字段，还有 ${failed} 处需要修正，原输入已保留`
+        : `已格式化 ${formatted} 个 JSON 字段`
+    );
+  }
+
   async function save() {
     const currentDraft = draft;
     const currentJsonEditors = jsonEditors;
@@ -159,21 +260,49 @@ export function SiteContentTab({ active }: { active: boolean }) {
     setSaving(true);
     setStatus("正在保存站点内容...");
     try {
+      const parsed: Partial<Record<JsonKey, unknown>> = {};
+      const normalized: Partial<Record<JsonKey, string>> = {};
+      const errors: Partial<Record<JsonKey, string>> = {};
+
+      for (const field of JSON_FIELDS) {
+        const result = parseLooseJson(currentJsonEditors[field.key]);
+        if (result.ok) {
+          parsed[field.key] = result.value;
+          normalized[field.key] = result.normalized;
+        } else {
+          errors[field.key] = `${field.label}：${result.message}`;
+        }
+      }
+
+      const failedKeys = Object.keys(errors) as JsonKey[];
+      if (failedKeys.length > 0) {
+        setJsonErrors(errors);
+        setStatus(
+          `保存失败：${failedKeys.length} 处 JSON 需要修正，已保留当前输入，按提示调整后再保存`
+        );
+        const first = document.getElementById(`site-json-${failedKeys[0]}`);
+        first?.scrollIntoView({ block: "center", behavior: "smooth" });
+        first?.focus();
+        return;
+      }
+
+      setJsonErrors({});
+      setJsonEditors((prev) =>
+        prev ? ({ ...prev, ...normalized } as JsonEditors) : prev
+      );
+
       const next: SiteContent = {
         ...currentDraft,
-        nav: parseJsonField("导航", currentJsonEditors.nav),
-        socials: parseJsonField("社交链接", currentJsonEditors.socials),
+        nav: parsed.nav as SiteContent["nav"],
+        socials: parsed.socials as SiteContent["socials"],
         hero: {
           ...currentDraft.hero,
-          carouselTexts: parseJsonField(
-            "Hero 轮播文案",
-            currentJsonEditors.heroCarouselTexts
-          ),
+          carouselTexts: parsed.heroCarouselTexts as string[],
         },
-        projects: parseJsonField("项目列表", currentJsonEditors.projects),
-        experience: parseJsonField("履历列表", currentJsonEditors.experience),
-        awards: parseJsonField("荣誉列表", currentJsonEditors.awards),
-        talks: parseJsonField("报告列表", currentJsonEditors.talks),
+        projects: parsed.projects as SiteContent["projects"],
+        experience: parsed.experience as SiteContent["experience"],
+        awards: parsed.awards as SiteContent["awards"],
+        talks: parsed.talks as SiteContent["talks"],
       };
 
       const res = await fetch("/api/admin/site-content/", {
@@ -215,12 +344,19 @@ export function SiteContentTab({ active }: { active: boolean }) {
             <div className="text-[15px] font-semibold tracking-[-0.01em]">站点内容总控</div>
             <div className="mt-1.5 max-w-3xl text-[12px] leading-6 text-[color:var(--muted)]">
               前台首页的名称、导航、Hero、项目、履历、联系方式和页脚统一从这里读取。
-              数组类内容使用 JSON 编辑，保存后首页会直接走这份数据。
+              数组类内容使用 JSON 编辑，支持尾逗号与注释，保存时会自动转成标准 JSON。
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
             <button className="button" onClick={() => void load()} disabled={loading || saving}>
               重新拉取
+            </button>
+            <button
+              className="button"
+              onClick={formatAllFields}
+              disabled={saving || !jsonEditors}
+            >
+              格式化 JSON
             </button>
             <button
               className="button buttonPrimary"
@@ -369,28 +505,28 @@ export function SiteContentTab({ active }: { active: boolean }) {
               />
             </Field>
           </div>
-          <Field label="导航 JSON">
-            <textarea
-              className={textareaClass}
-              value={jsonEditors.nav}
-              onChange={(e) =>
-                setJsonEditors((prev) =>
-                  prev ? { ...prev, nav: e.target.value } : prev
-                )
-              }
-            />
-          </Field>
-          <Field label="社交链接 JSON">
-            <textarea
-              className={textareaClass}
-              value={jsonEditors.socials}
-              onChange={(e) =>
-                setJsonEditors((prev) =>
-                  prev ? { ...prev, socials: e.target.value } : prev
-                )
-              }
-            />
-          </Field>
+          <JsonField
+            fieldKey="nav"
+            label="导航"
+            value={jsonEditors.nav}
+            error={jsonErrors.nav}
+            disabled={saving}
+            onChange={(value) =>
+              setJsonEditors((prev) => (prev ? { ...prev, nav: value } : prev))
+            }
+            onFormat={() => formatField("nav")}
+          />
+          <JsonField
+            fieldKey="socials"
+            label="社交链接"
+            value={jsonEditors.socials}
+            error={jsonErrors.socials}
+            disabled={saving}
+            onChange={(value) =>
+              setJsonEditors((prev) => (prev ? { ...prev, socials: value } : prev))
+            }
+            onFormat={() => formatField("socials")}
+          />
         </Panel>
 
         <Panel title="Hero 与 About" description="首页首屏和关于我模块的文本。">
@@ -536,17 +672,19 @@ export function SiteContentTab({ active }: { active: boolean }) {
               />
             </Field>
           </div>
-          <Field label="Hero 轮播文案 JSON">
-            <textarea
-              className={textareaClass}
-              value={jsonEditors.heroCarouselTexts}
-              onChange={(e) =>
-                setJsonEditors((prev) =>
-                  prev ? { ...prev, heroCarouselTexts: e.target.value } : prev
-                )
-              }
-            />
-          </Field>
+          <JsonField
+            fieldKey="heroCarouselTexts"
+            label="Hero 轮播文案"
+            value={jsonEditors.heroCarouselTexts}
+            error={jsonErrors.heroCarouselTexts}
+            disabled={saving}
+            onChange={(value) =>
+              setJsonEditors((prev) =>
+                prev ? { ...prev, heroCarouselTexts: value } : prev
+              )
+            }
+            onFormat={() => formatField("heroCarouselTexts")}
+          />
           <Field label="MBTI">
             <input
               className={inputClass}
@@ -614,17 +752,17 @@ export function SiteContentTab({ active }: { active: boolean }) {
               }
             />
           </Field>
-          <Field label="项目列表 JSON">
-            <textarea
-              className={textareaClass}
-              value={jsonEditors.projects}
-              onChange={(e) =>
-                setJsonEditors((prev) =>
-                  prev ? { ...prev, projects: e.target.value } : prev
-                )
-              }
-            />
-          </Field>
+          <JsonField
+            fieldKey="projects"
+            label="项目列表"
+            value={jsonEditors.projects}
+            error={jsonErrors.projects}
+            disabled={saving}
+            onChange={(value) =>
+              setJsonEditors((prev) => (prev ? { ...prev, projects: value } : prev))
+            }
+            onFormat={() => formatField("projects")}
+          />
         </Panel>
 
         <Panel title="履历、联系与页脚" description="履历时间线、荣誉、联系方式和页脚信息。">
@@ -687,39 +825,39 @@ export function SiteContentTab({ active }: { active: boolean }) {
               />
             </Field>
           </div>
-          <Field label="履历列表 JSON">
-            <textarea
-              className={textareaClass}
-              value={jsonEditors.experience}
-              onChange={(e) =>
-                setJsonEditors((prev) =>
-                  prev ? { ...prev, experience: e.target.value } : prev
-                )
-              }
-            />
-          </Field>
-          <Field label="荣誉列表 JSON">
-            <textarea
-              className={textareaClass}
-              value={jsonEditors.awards}
-              onChange={(e) =>
-                setJsonEditors((prev) =>
-                  prev ? { ...prev, awards: e.target.value } : prev
-                )
-              }
-            />
-          </Field>
-          <Field label="报告列表 JSON">
-            <textarea
-              className={textareaClass}
-              value={jsonEditors.talks}
-              onChange={(e) =>
-                setJsonEditors((prev) =>
-                  prev ? { ...prev, talks: e.target.value } : prev
-                )
-              }
-            />
-          </Field>
+          <JsonField
+            fieldKey="experience"
+            label="履历列表"
+            value={jsonEditors.experience}
+            error={jsonErrors.experience}
+            disabled={saving}
+            onChange={(value) =>
+              setJsonEditors((prev) => (prev ? { ...prev, experience: value } : prev))
+            }
+            onFormat={() => formatField("experience")}
+          />
+          <JsonField
+            fieldKey="awards"
+            label="荣誉列表"
+            value={jsonEditors.awards}
+            error={jsonErrors.awards}
+            disabled={saving}
+            onChange={(value) =>
+              setJsonEditors((prev) => (prev ? { ...prev, awards: value } : prev))
+            }
+            onFormat={() => formatField("awards")}
+          />
+          <JsonField
+            fieldKey="talks"
+            label="报告列表"
+            value={jsonEditors.talks}
+            error={jsonErrors.talks}
+            disabled={saving}
+            onChange={(value) =>
+              setJsonEditors((prev) => (prev ? { ...prev, talks: value } : prev))
+            }
+            onFormat={() => formatField("talks")}
+          />
           <Field label="页脚描述">
             <textarea
               className={textareaClass}
