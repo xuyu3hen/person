@@ -9,25 +9,25 @@
 :root {
   color-scheme: dark;
 
-  --bg: #101211;
-  --panel: #151816;
-  --panel-strong: #191c19;
-  --surface: #1c201d;
-  --text: #e7eae6;
-  --muted: #9aa39c;
-  --faint: #707972;
+  --bg: #0d0d0d;
+  --panel: #141414;
+  --panel-strong: #171717;
+  --surface: #1b1b1b;
+  --text: #f1f1f1;
+  --muted: #a3a3a3;
+  --faint: #737373;
 
-  --accent: #93ab9d;
-  --accent-strong: #b6c8bd;
-  --accent-contrast: #101211;
+  --accent: #a3b3c0;
+  --accent-strong: #c1cfd9;
+  --accent-contrast: #0d0d0d;
   --danger: #c98d83;
 
-  --border: #252a26;
-  --border-strong: #343a35;
-  --ring: rgba(147, 171, 157, 0.26);
+  --border: #262626;
+  --border-strong: #363636;
+  --ring: rgba(163, 179, 192, 0.24);
 
-  --radius: 10px;
-  --radius-sm: 6px;
+  --radius: 12px;
+  --radius-sm: 8px;
   --shadow: none;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
@@ -38,22 +38,22 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f6f6f3;
-  --panel: #fcfcfa;
+  --bg: #f7f7f7;
+  --panel: #ffffff;
   --panel-strong: #ffffff;
-  --surface: #efefeb;
-  --text: #17181a;
-  --muted: #646762;
-  --faint: #8d908a;
+  --surface: #f2f2f2;
+  --text: #111112;
+  --muted: #636363;
+  --faint: #8f8f8f;
 
-  --accent: #4a6357;
-  --accent-strong: #374c41;
+  --accent: #4b5b69;
+  --accent-strong: #394754;
   --accent-contrast: #ffffff;
   --danger: #9c544b;
 
-  --border: #e2e2dc;
-  --border-strong: #cfcfc7;
-  --ring: rgba(74, 99, 87, 0.2);
+  --border: #e5e5e5;
+  --border-strong: #d2d2d2;
+  --ring: rgba(75, 91, 105, 0.18);
 }
 
 [data-theme="anthropic-dark"] {
@@ -67,14 +67,14 @@
   --muted: #a29c92;
   --faint: #777168;
 
-  --accent: #9db4a5;
-  --accent-strong: #bccfc1;
+  --accent: #a3b3c0;
+  --accent-strong: #c1cfd9;
   --accent-contrast: #14130f;
   --danger: #c98d83;
 
   --border: #2b2925;
   --border-strong: #3a3731;
-  --ring: rgba(157, 180, 165, 0.24);
+  --ring: rgba(163, 179, 192, 0.22);
 }
 
 [data-theme="anthropic-light"] {
@@ -88,14 +88,14 @@
   --muted: #6b665e;
   --faint: #918b81;
 
-  --accent: #4a6357;
-  --accent-strong: #374c41;
+  --accent: #4b5b69;
+  --accent-strong: #394754;
   --accent-contrast: #ffffff;
   --danger: #9c544b;
 
   --border: #e6e1d7;
   --border-strong: #d5cfc2;
-  --ring: rgba(74, 99, 87, 0.2);
+  --ring: rgba(75, 91, 105, 0.18);
 }
 
 [data-theme="monochrome"] {
@@ -182,7 +182,7 @@ p {
 .container {
   margin-left: auto;
   margin-right: auto;
-  max-width: 1080px;
+  max-width: 1120px;
   padding-left: clamp(20px, 4vw, 32px);
   padding-right: clamp(20px, 4vw, 32px);
 }
@@ -193,8 +193,8 @@ p {
 }
 
 .sectionPad {
-  padding-top: clamp(48px, 6vw, 80px);
-  padding-bottom: clamp(48px, 6vw, 80px);
+  padding-top: clamp(64px, 8vw, 104px);
+  padding-bottom: clamp(64px, 8vw, 104px);
 }
 
 .appShell {
@@ -214,16 +214,16 @@ p {
   width: fit-content;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
 .sectionLead {
   max-width: 42rem;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.85;
   color: var(--muted);
 }
@@ -232,7 +232,7 @@ p {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: clamp(28px, 5vw, 44px) 0 24px;
+  padding: clamp(40px, 6vw, 64px) 0 28px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -281,6 +281,7 @@ p {
   border: 1px solid var(--border);
   background: var(--panel);
   box-shadow: none;
+  transition: border-color 120ms ease;
 }
 
 .card:hover {
@@ -318,7 +319,7 @@ p {
   justify-content: center;
   gap: 6px;
   border-radius: var(--radius-sm);
-  padding: 7px 12px;
+  padding: 8px 14px;
   border: 1px solid var(--border-strong);
   background: transparent;
   color: var(--text);
@@ -327,13 +328,13 @@ p {
   line-height: 1.25;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease,
-    color 140ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease,
+    color 120ms ease;
 }
 
 .button:hover {
   background: var(--surface);
-  border-color: var(--faint);
+  border-color: var(--border-strong);
 }
 
 .button:disabled {
@@ -397,10 +398,10 @@ p {
   border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--text);
-  padding: 8px 10px;
+  padding: 9px 12px;
   font-size: 13.5px;
   line-height: 1.5;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 .textarea {

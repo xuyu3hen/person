@@ -673,7 +673,7 @@ export default function AdminPage() {
           </div>
           <span className="mono">Solo OS</span>
         </div>
-        <nav className="flex flex-col gap-5">
+        <nav className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:flex lg:flex-col lg:gap-5">
           {navGroups.map((group) => (
             <div key={group.title} className="flex flex-col gap-1">
               <div className="px-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--faint)]">
@@ -773,13 +773,13 @@ export default function AdminPage() {
               </div>
               <div className="mono">
                 共 {recentEntries.length} 条
-                {recentEntries.length > 8 ? " · 显示最近 8 条" : ""}
+                {recentEntries.length > 6 ? " · 显示最近 6 条" : ""}
               </div>
             </div>
 
             <div className="mt-4 flex flex-col">
               {recentEntries.length ? (
-                recentEntries.slice(0, 8).map((item) => {
+                recentEntries.slice(0, 6).map((item) => {
                   const content = (
                     <>
                       <div className="flex min-w-0 items-center gap-3">

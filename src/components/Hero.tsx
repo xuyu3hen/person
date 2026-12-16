@@ -14,13 +14,13 @@ export function Hero({ siteContent }: { siteContent: SiteContent }) {
   return (
     <section id="home" className="section">
       <div className="container">
-        <div className="flex flex-col gap-10 pt-16 pb-14 sm:pt-24 sm:pb-20">
+        <div className="flex flex-col gap-12 pt-20 pb-16 sm:pt-28 sm:pb-24">
           <div className="flex flex-col gap-5">
             <div className="sectionEyebrow">{siteContent.profile.title}</div>
-            <h1 className="max-w-3xl text-[clamp(2.4rem,5.4vw,3.9rem)] font-semibold leading-[1.08] tracking-[-0.035em]">
+            <h1 className="max-w-3xl text-[clamp(2.3rem,5.2vw,3.7rem)] font-semibold leading-[1.06] tracking-[-0.04em]">
               {siteContent.profile.name}
             </h1>
-            <p className="max-w-2xl text-[15px] leading-8 text-[color:var(--muted)]">
+            <p className="max-w-2xl text-[15.5px] leading-8 text-[color:var(--muted)]">
               {siteContent.hero.description}
             </p>
           </div>
