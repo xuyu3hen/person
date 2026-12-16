@@ -116,11 +116,28 @@ export async function ensureSchema() {
       // column likely exists, ignore
     }
 
-    // 笔记/文章的可选记录日期，留空表示无日期
+    // 笔记/文章的记录日期，保存时自动写入
     try {
       await sql`ALTER TABLE journal_notes ADD COLUMN entry_date DATE`;
     } catch {
       // column likely exists, ignore
+    }
+
+    // 历史数据修复：缺失日期按创建时间（站点时区）回填，幂等
+    await sql`
+      UPDATE journal_notes
+      SET entry_date = (created_at AT TIME ZONE 'Asia/Shanghai')::date
+      WHERE entry_date IS NULL;
+    `;
+
+    try {
+      await sql`
+        UPDATE journal_diary
+        SET date = (created_at AT TIME ZONE 'Asia/Shanghai')::date
+        WHERE date IS NULL;
+      `;
+    } catch {
+      // date 列不可为空时无匹配行，忽略
     }
 
     await sql`

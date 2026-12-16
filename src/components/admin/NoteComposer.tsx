@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Bold,
-  CalendarDays,
   Code2,
   Eye,
   Heading2,
@@ -22,7 +21,6 @@ import {
   MAX_PHOTOS,
   MOODS,
   WEATHERS,
-  formatDiaryDate,
   parseTags,
   suggestTags,
   type DiaryEntry,
@@ -49,7 +47,7 @@ const KIND_OPTIONS: { key: ComposeKind; label: string }[] = [
 const KIND_HINTS: Record<ComposeKind, string> = {
   note: "私有笔记，只有你自己能看到。",
   article: "公开文章，会出现在前台的笔记列表里。",
-  diary: "日记按日期归档，可选心情、天气与照片。",
+  diary: "日记会按保存当天归档，可选心情、天气与照片。",
 };
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
@@ -80,10 +78,6 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
 function errorMessage(e: unknown) {
   return e instanceof Error ? e.message : "Unknown error";
-}
-
-function toYmd(value: string) {
-  return /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : "";
 }
 
 function escapeHtml(value: string) {
@@ -195,10 +189,6 @@ export function NoteComposer({
   );
   const [tagsText, setTagsText] = useState(
     (editingDiary?.tags ?? editingNote?.tags ?? []).join(", ")
-  );
-  const [entryDate, setEntryDate] = useState(editingNote?.entryDate ?? "");
-  const [diaryDate, setDiaryDate] = useState(
-    editingDiary ? toYmd(editingDiary.date) : ""
   );
   const [mood, setMood] = useState(editingDiary?.mood ?? "");
   const [weather, setWeather] = useState(editingDiary?.weather ?? "");
@@ -372,13 +362,7 @@ export function NoteComposer({
     setStatus("保存中…");
     try {
       if (kind === "diary") {
-        if (!diaryDate) {
-          setStatus("请先选择日记日期");
-          setIsSaving(false);
-          return;
-        }
         const payload = {
-          date: diaryDate,
           title: title.trim(),
           content,
           mood,
@@ -406,7 +390,6 @@ export function NoteComposer({
         content,
         visibility: kind === "article" ? "public" : "private",
         tags,
-        entryDate: entryDate || null,
       };
       const saved = editingNote
         ? await api<ComposeNote>(`/api/admin/notes/${encodeURIComponent(editingNote.id)}/`, {
@@ -444,8 +427,6 @@ export function NoteComposer({
     setTitle("");
     setContent("");
     setTagsText("");
-    setEntryDate("");
-    setDiaryDate("");
     setMood("");
     setWeather("");
     setPhotos([]);
@@ -583,7 +564,7 @@ export function NoteComposer({
         />
       )}
 
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="mt-5 grid grid-cols-1 gap-3">
         <label className="flex flex-col gap-1.5">
           <span className="pageMeta">标签</span>
           <input
@@ -594,38 +575,6 @@ export function NoteComposer({
             disabled={isSaving}
           />
         </label>
-        {kind === "diary" ? (
-          <label className="flex flex-col gap-1.5">
-            <span className="pageMeta">日期（必选）</span>
-            <span className="input flex items-center gap-2 py-2">
-              <CalendarDays size={13} className="text-[color:var(--muted)]" />
-              <input
-                type="date"
-                value={diaryDate}
-                onChange={(e) => setDiaryDate(e.target.value)}
-                className="w-full bg-transparent text-[13px] outline-none"
-                disabled={isSaving}
-              />
-            </span>
-            <span className="text-[11px] text-[color:var(--faint)]">
-              {diaryDate ? formatDiaryDate(diaryDate) : "未选择日期"}
-            </span>
-          </label>
-        ) : (
-          <label className="flex flex-col gap-1.5">
-            <span className="pageMeta">日期（可选）</span>
-            <span className="input flex items-center gap-2 py-2">
-              <CalendarDays size={13} className="text-[color:var(--muted)]" />
-              <input
-                type="date"
-                value={entryDate}
-                onChange={(e) => setEntryDate(e.target.value)}
-                className="w-full bg-transparent text-[13px] outline-none"
-                disabled={isSaving}
-              />
-            </span>
-          </label>
-        )}
       </div>
 
       {kind === "diary" ? (

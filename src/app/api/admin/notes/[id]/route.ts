@@ -62,7 +62,7 @@ export async function GET(
     await ensureSchema();
     const sql = getSql();
     const result = await sql`
-      SELECT id, title, content, visibility, tags, to_char(entry_date, 'YYYY-MM-DD') AS entry_date, created_at, updated_at
+      SELECT id, title, content, visibility, tags, COALESCE(to_char(entry_date, 'YYYY-MM-DD'), to_char(created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD')) AS entry_date, created_at, updated_at
       FROM journal_notes
       WHERE id = ${id};
     `;
@@ -104,10 +104,10 @@ export async function PUT(
           content = ${cleaned.content},
           visibility = ${cleaned.visibility},
           tags = ${JSON.stringify(cleaned.tags)}::jsonb,
-          entry_date = ${cleaned.entryDate}::date,
+          entry_date = COALESCE(${cleaned.entryDate}::date, entry_date, (now() AT TIME ZONE 'Asia/Shanghai')::date),
           updated_at = ${now}::timestamptz
       WHERE id = ${id}
-      RETURNING id, title, content, visibility, tags, to_char(entry_date, 'YYYY-MM-DD') AS entry_date, created_at, updated_at;
+      RETURNING id, title, content, visibility, tags, COALESCE(to_char(entry_date, 'YYYY-MM-DD'), to_char(created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD')) AS entry_date, created_at, updated_at;
     `;
 
     if (!result.rows.length) {

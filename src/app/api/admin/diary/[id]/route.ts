@@ -33,7 +33,7 @@ export async function PUT(
     const result = await sql`
       UPDATE journal_diary
       SET
-        date = ${date}::date,
+        date = COALESCE(${date ?? null}::date, date),
         title = ${title},
         content = ${content},
         mood = ${mood || ""},
