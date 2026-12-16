@@ -13,9 +13,6 @@ type JsonEditors = {
   nav: string;
   socials: string;
   heroCarouselTexts: string;
-  aboutTags: string;
-  researchStats: string;
-  researchMethodologyTags: string;
   projects: string;
   experience: string;
   awards: string;
@@ -34,9 +31,6 @@ function buildJsonEditors(content: SiteContent): JsonEditors {
     nav: prettyJson(content.nav),
     socials: prettyJson(content.socials),
     heroCarouselTexts: prettyJson(content.hero.carouselTexts),
-    aboutTags: prettyJson(content.about.tags),
-    researchStats: prettyJson(content.researchSection.stats),
-    researchMethodologyTags: prettyJson(content.researchSection.methodologyTags),
     projects: prettyJson(content.projects),
     experience: prettyJson(content.experience),
     awards: prettyJson(content.awards),
@@ -176,18 +170,6 @@ export function SiteContentTab({ active }: { active: boolean }) {
             currentJsonEditors.heroCarouselTexts
           ),
         },
-        about: {
-          ...currentDraft.about,
-          tags: parseJsonField("About 标签", currentJsonEditors.aboutTags),
-        },
-        researchSection: {
-          ...currentDraft.researchSection,
-          stats: parseJsonField("技术栈统计", currentJsonEditors.researchStats),
-          methodologyTags: parseJsonField(
-            "方法论标签",
-            currentJsonEditors.researchMethodologyTags
-          ),
-        },
         projects: parseJsonField("项目列表", currentJsonEditors.projects),
         experience: parseJsonField("履历列表", currentJsonEditors.experience),
         awards: parseJsonField("荣誉列表", currentJsonEditors.awards),
@@ -232,7 +214,7 @@ export function SiteContentTab({ active }: { active: boolean }) {
           <div>
             <div className="text-[15px] font-semibold tracking-[-0.01em]">站点内容总控</div>
             <div className="mt-1.5 max-w-3xl text-[12px] leading-6 text-[color:var(--muted)]">
-              前台首页的名称、导航、Hero、技术栈、项目、履历、联系方式和页脚统一从这里读取。
+              前台首页的名称、导航、Hero、项目、履历、联系方式和页脚统一从这里读取。
               数组类内容使用 JSON 编辑，保存后首页会直接走这份数据。
             </div>
           </div>
@@ -565,47 +547,19 @@ export function SiteContentTab({ active }: { active: boolean }) {
               }
             />
           </Field>
-          <Field label="About 描述">
-            <textarea
-              className={textareaClass}
-              value={draft.about.description}
+          <Field label="MBTI">
+            <input
+              className={inputClass}
+              value={draft.about.mbti}
               onChange={(e) =>
                 setDraft((prev) =>
                   prev
-                    ? { ...prev, about: { ...prev.about, description: e.target.value } }
+                    ? { ...prev, about: { ...prev.about, mbti: e.target.value } }
                     : prev
                 )
               }
             />
           </Field>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Field label="About 标签标题">
-              <input
-                className={inputClass}
-                value={draft.about.systemLabel}
-                onChange={(e) =>
-                  setDraft((prev) =>
-                    prev
-                      ? { ...prev, about: { ...prev.about, systemLabel: e.target.value } }
-                      : prev
-                  )
-                }
-              />
-            </Field>
-            <Field label="MBTI">
-              <input
-                className={inputClass}
-                value={draft.about.mbti}
-                onChange={(e) =>
-                  setDraft((prev) =>
-                    prev
-                      ? { ...prev, about: { ...prev.about, mbti: e.target.value } }
-                      : prev
-                  )
-                }
-              />
-            </Field>
-          </div>
           <Field label="MBTI 副标题">
             <input
               className={inputClass}
@@ -619,82 +573,9 @@ export function SiteContentTab({ active }: { active: boolean }) {
               }
             />
           </Field>
-          <Field label="About 标签 JSON">
-            <textarea
-              className={textareaClass}
-              value={jsonEditors.aboutTags}
-              onChange={(e) =>
-                setJsonEditors((prev) =>
-                  prev ? { ...prev, aboutTags: e.target.value } : prev
-                )
-              }
-            />
-          </Field>
         </Panel>
 
-        <Panel title="技术栈与项目" description="技术栈统计、方法论和项目卡片。">
-          <Field label="技术栈统计 JSON">
-            <textarea
-              className={textareaClass}
-              value={jsonEditors.researchStats}
-              onChange={(e) =>
-                setJsonEditors((prev) =>
-                  prev ? { ...prev, researchStats: e.target.value } : prev
-                )
-              }
-            />
-          </Field>
-          <Field label="方法论标题">
-            <input
-              className={inputClass}
-              value={draft.researchSection.methodologyTitle}
-              onChange={(e) =>
-                setDraft((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        researchSection: {
-                          ...prev.researchSection,
-                          methodologyTitle: e.target.value,
-                        },
-                      }
-                    : prev
-                )
-              }
-            />
-          </Field>
-          <Field label="方法论描述">
-            <textarea
-              className={textareaClass}
-              value={draft.researchSection.methodologyDescription}
-              onChange={(e) =>
-                setDraft((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        researchSection: {
-                          ...prev.researchSection,
-                          methodologyDescription: e.target.value,
-                        },
-                      }
-                    : prev
-                )
-              }
-            />
-          </Field>
-          <Field label="方法论标签 JSON">
-            <textarea
-              className={textareaClass}
-              value={jsonEditors.researchMethodologyTags}
-              onChange={(e) =>
-                setJsonEditors((prev) =>
-                  prev
-                    ? { ...prev, researchMethodologyTags: e.target.value }
-                    : prev
-                )
-              }
-            />
-          </Field>
+        <Panel title="项目" description="项目卡片与列表配置。">
           <Field label="项目模块说明">
             <textarea
               className={textareaClass}
