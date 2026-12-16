@@ -116,6 +116,13 @@ export async function ensureSchema() {
       // column likely exists, ignore
     }
 
+    // 笔记/文章的可选记录日期，留空表示无日期
+    try {
+      await sql`ALTER TABLE journal_notes ADD COLUMN entry_date DATE`;
+    } catch {
+      // column likely exists, ignore
+    }
+
     await sql`
       CREATE INDEX IF NOT EXISTS journal_notes_visibility_created_at_idx
       ON journal_notes (visibility, created_at DESC);

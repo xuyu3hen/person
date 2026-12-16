@@ -95,7 +95,6 @@ export const site = {
       role: "计算机科学与技术 · 学士",
       time: "2018 — 2022",
       bullets: [
-        "第一学期就读于土木工程专业，第二学期起转专业至计算机科学与技术。",
         "系统学习数据结构、操作系统、计算机网络等核心课程，打下扎实工程基础。",
       ],
     },
@@ -107,6 +106,5 @@ export const site = {
 export const nav = [
   { id: "home", label: "首页" },
   { id: "projects", label: "开源项目" },
-  { id: "contact", label: "联系方式" },
 ] as const;
 

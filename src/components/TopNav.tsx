@@ -93,7 +93,7 @@ export function TopNav({ siteContent }: { siteContent: SiteContent }) {
           </Link>
           <Link
             href="/admin"
-            target="_blank"
+            prefetch
             className="ml-2 inline-flex items-center gap-1.5 px-2 py-1.5 text-[13px] text-[color:var(--muted)] transition-colors hover:text-[color:var(--text)]"
             title="进入后台"
           >

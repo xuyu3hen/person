@@ -26,9 +26,10 @@ function sanitizeNote(input: unknown) {
         .filter(Boolean)
         .slice(0, 20)
     : [];
-  const createdAt = typeof obj.createdAt === "string" && !isNaN(Date.parse(obj.createdAt))
-    ? new Date(obj.createdAt).toISOString()
-    : null;
+  const entryDate =
+    typeof obj.entryDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(obj.entryDate)
+      ? obj.entryDate
+      : null;
 
   if (!title) throw Object.assign(new Error("title is required"), { status: 400 });
   if (title.length > 200)
@@ -36,7 +37,7 @@ function sanitizeNote(input: unknown) {
   if (content.length > 200_000)
     throw Object.assign(new Error("content is too long"), { status: 400 });
 
-  return { title, content, visibility, tags, createdAt };
+  return { title, content, visibility, tags, entryDate };
 }
 
 function getErrorStatus(e: unknown) {
@@ -61,7 +62,7 @@ export async function GET(
     await ensureSchema();
     const sql = getSql();
     const result = await sql`
-      SELECT id, title, content, visibility, tags, created_at, updated_at
+      SELECT id, title, content, visibility, tags, to_char(entry_date, 'YYYY-MM-DD') AS entry_date, created_at, updated_at
       FROM journal_notes
       WHERE id = ${id};
     `;
@@ -75,6 +76,7 @@ export async function GET(
       content: String(r.content),
       visibility: r.visibility === "public" ? "public" : "private",
       tags: Array.isArray(r.tags) ? (r.tags as string[]) : [],
+      entryDate: r.entry_date ? String(r.entry_date).slice(0, 10) : null,
       createdAt: new Date(String(r.created_at)).toISOString(),
       updatedAt: new Date(String(r.updated_at)).toISOString(),
     });
@@ -102,10 +104,10 @@ export async function PUT(
           content = ${cleaned.content},
           visibility = ${cleaned.visibility},
           tags = ${JSON.stringify(cleaned.tags)}::jsonb,
-          created_at = COALESCE(${cleaned.createdAt ? cleaned.createdAt : null}::timestamptz, created_at),
+          entry_date = ${cleaned.entryDate}::date,
           updated_at = ${now}::timestamptz
       WHERE id = ${id}
-      RETURNING id, title, content, visibility, tags, created_at, updated_at;
+      RETURNING id, title, content, visibility, tags, to_char(entry_date, 'YYYY-MM-DD') AS entry_date, created_at, updated_at;
     `;
 
     if (!result.rows.length) {
@@ -119,6 +121,7 @@ export async function PUT(
       content: String(r.content),
       visibility: r.visibility === "public" ? "public" : "private",
       tags: Array.isArray(r.tags) ? (r.tags as string[]) : [],
+      entryDate: r.entry_date ? String(r.entry_date).slice(0, 10) : null,
       createdAt: new Date(String(r.created_at)).toISOString(),
       updatedAt: new Date(String(r.updated_at)).toISOString(),
     });

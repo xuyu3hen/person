@@ -720,25 +720,6 @@ export function SiteContentTab({ active }: { active: boolean }) {
               }
             />
           </Field>
-          <Field label="联系方式模块说明">
-            <textarea
-              className={textareaClass}
-              value={draft.contactSection.description}
-              onChange={(e) =>
-                setDraft((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        contactSection: {
-                          ...prev.contactSection,
-                          description: e.target.value,
-                        },
-                      }
-                    : prev
-                )
-              }
-            />
-          </Field>
           <Field label="页脚描述">
             <textarea
               className={textareaClass}

@@ -2,7 +2,6 @@
 
 import type { SiteContent } from "@/lib/site-content";
 
-import { Contact } from "@/components/Contact";
 import { ContributionGraphs } from "@/components/ContributionGraphs";
 import { Experience } from "@/components/Experience";
 import { Hero } from "@/components/Hero";
@@ -18,7 +17,6 @@ export function HomeSections({ siteContent }: HomeSectionsProps) {
       <Hero siteContent={siteContent} />
       <Projects siteContent={siteContent} />
       <Experience siteContent={siteContent} />
-      <Contact siteContent={siteContent} />
       <ContributionGraphs />
     </>
   );

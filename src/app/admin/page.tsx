@@ -14,10 +14,27 @@ import {
   addMonths,
   subMonths,
 } from "date-fns";
-import { DailyChart } from "@/components/DailyChart";
-import { NoteComposer, type ComposeKind } from "@/components/admin/NoteComposer";
-import { PhotosTab } from "@/components/admin/PhotosTab";
-import { SiteContentTab } from "@/components/admin/SiteContentTab";
+import dynamic from "next/dynamic";
+
+import type { ComposeKind } from "@/components/admin/NoteComposer";
+
+// 重组件按需加载，缩小 /admin 首屏 JS
+const NoteComposer = dynamic(
+  () => import("@/components/admin/NoteComposer").then((m) => m.NoteComposer),
+  { ssr: false, loading: () => <SectionSkeleton label="编辑器加载中…" rows={6} /> }
+);
+const DailyChart = dynamic(
+  () => import("@/components/DailyChart").then((m) => m.DailyChart),
+  { ssr: false, loading: () => <SectionSkeleton label="图表加载中…" rows={3} /> }
+);
+const PhotosTab = dynamic(
+  () => import("@/components/admin/PhotosTab").then((m) => m.PhotosTab),
+  { ssr: false, loading: () => <SectionSkeleton label="相册模块加载中…" rows={4} /> }
+);
+const SiteContentTab = dynamic(
+  () => import("@/components/admin/SiteContentTab").then((m) => m.SiteContentTab),
+  { ssr: false, loading: () => <SectionSkeleton label="站点内容加载中…" rows={5} /> }
+);
 import type { DiaryEntry } from "@/lib/diary";
 
 import {
@@ -43,6 +60,7 @@ type Note = {
   content: string;
   visibility: NoteVisibility;
   tags: string[];
+  entryDate: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -124,6 +142,23 @@ function todayYmd() {
   return `${y}-${m}-${day}`;
 }
 
+function SectionSkeleton({ label, rows = 4 }: { label: string; rows?: number }) {
+  return (
+    <div className="card p-5">
+      <div className="text-[11.5px] text-[color:var(--muted)]">{label}</div>
+      <div className="mt-4 flex flex-col gap-2">
+        {Array.from({ length: rows }).map((_, i) => (
+          <div
+            key={i}
+            className="h-9 animate-pulse rounded-[6px] bg-[color:var(--surface)]"
+            style={{ animationDelay: `${i * 60}ms` }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 type AdminTab =
   | "timeline"
   | "site"
@@ -170,6 +205,7 @@ export default function AdminPage() {
   const [composeKind, setComposeKind] = useState<ComposeKind>("note");
   const [diaryEditingId, setDiaryEditingId] = useState("");
   const deepLinkRef = useRef(false);
+  const dailyLoadedRef = useRef("");
   const editingDiary = useMemo(
     () => diaryEntries.find((d) => d.id === diaryEditingId) ?? null,
     [diaryEditingId, diaryEntries]
@@ -201,8 +237,10 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (!authed) return;
+    if (dailyLoadedRef.current === dailyDate) return;
     (async () => {
       setStatus("拉取记录...");
+      dailyLoadedRef.current = dailyDate;
       try {
         const d = await api<Daily | null>(`/api/admin/dailies/?date=${dailyDate}`);
         setDaily(d);
@@ -274,20 +312,21 @@ export default function AdminPage() {
   async function refreshAll() {
     setStatus("同步中…");
     try {
-      const [ns, d, dh, docs] = await Promise.all([
+      const [ns, d, dh, docs, diary] = await Promise.all([
         api<Note[]>("/api/admin/notes/"),
         api<Daily | null>(`/api/admin/dailies/?date=${dailyDate}`),
         api<Daily[]>("/api/admin/dailies/?date=all"),
         api<Document[]>("/api/admin/documents/"),
+        api<DiaryEntry[]>("/api/admin/diary/?limit=50").catch(
+          () => [] as DiaryEntry[]
+        ),
       ]);
       setNotes(ns);
       setDaily(d);
       setDailyHistory(dh);
       setDocuments(docs);
-      const diary = await api<DiaryEntry[]>("/api/admin/diary/?limit=50").catch(
-        () => [] as DiaryEntry[]
-      );
       setDiaryEntries(diary);
+      dailyLoadedRef.current = dailyDate;
       applyDeepLink(diary);
       setStatus("已同步");
     } catch (e: unknown) {
@@ -302,8 +341,8 @@ export default function AdminPage() {
       title: n.title || "未命名",
       content: n.content,
       tags: n.tags,
-      meta: n.visibility === "public" ? "可展示" : "私有",
-      date: safeYmd(n.createdAt),
+      meta: n.visibility === "public" ? "文章" : "笔记",
+      date: n.entryDate ?? "",
       timestamp: n.createdAt,
     }));
     const diaryItems: CaptureItem[] = diaryEntries.map((d) => {
@@ -314,7 +353,7 @@ export default function AdminPage() {
         title: d.title || "未命名",
         content: d.content,
         tags: d.tags,
-        meta: date,
+        meta: "日记",
         date,
         timestamp: d.createdAt,
       };
@@ -830,15 +869,9 @@ export default function AdminPage() {
       </aside>
 
       {/* Main Content */}
-      <main className="min-w-0 flex-1 px-5 pb-16 pt-7 sm:px-7 lg:ml-[220px] lg:px-10">
+      <main className="min-w-0 flex-1 px-5 pb-16 pt-5 sm:px-7 lg:ml-[220px] lg:px-10">
         <div className="mx-auto max-w-[1100px]">
-          <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="pageMeta">Private Command Deck</div>
-              <h1 className="mt-2 text-[24px] font-semibold tracking-[-0.02em]">
-                Solo Builder Console
-              </h1>
-            </div>
+          <div className="mb-5 flex items-center justify-end">
             <div className="mono shrink-0">
               当前模块：
               {navGroups
@@ -846,6 +879,12 @@ export default function AdminPage() {
                 .find((item) => item.id === tab)?.label ?? "时间流"}
             </div>
           </div>
+
+          {checking || (status === "同步中…" && !notes.length && !diaryEntries.length) ? (
+            <div className="mb-4">
+              <SectionSkeleton label="正在加载后台数据…" rows={4} />
+            </div>
+          ) : null}
 
           {tab === "timeline" && (
             <div className="card p-5">
@@ -999,7 +1038,7 @@ export default function AdminPage() {
                                 </span>
                               </div>
                               <div className="mt-1 font-mono text-[10.5px] text-[color:var(--muted)]">
-                                {item.meta} · {new Date(item.timestamp).toLocaleString()}
+                                {item.date || "无日期"} · {item.meta}
                               </div>
                               {item.tags.length ? (
                                 <div className="mt-2 flex flex-wrap gap-1.5">

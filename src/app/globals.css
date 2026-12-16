@@ -579,3 +579,83 @@ p {
     scroll-behavior: auto !important;
   }
 }
+
+/* Markdown 预览（后台笔记/文章） */
+.mdBody {
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.85;
+}
+
+.mdBody p {
+  margin: 0 0 0.85em;
+}
+
+.mdBody p:last-child {
+  margin-bottom: 0;
+}
+
+.mdBody .mdH {
+  margin: 1.3em 0 0.6em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.mdBody .mdH:first-child {
+  margin-top: 0;
+}
+
+.mdBody h2.mdH {
+  font-size: 20px;
+}
+
+.mdBody h3.mdH {
+  font-size: 17px;
+}
+
+.mdBody h4.mdH {
+  font-size: 15px;
+}
+
+.mdBody .mdList {
+  margin: 0 0 0.9em;
+  padding-left: 1.1em;
+  list-style: disc;
+}
+
+.mdBody .mdList li {
+  margin: 0.2em 0;
+}
+
+.mdBody .mdQuote {
+  margin: 0 0 0.9em;
+  padding-left: 0.9em;
+  border-left: 2px solid var(--border-strong);
+  color: var(--muted);
+}
+
+.mdBody .mdPre {
+  margin: 0 0 0.9em;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow-x: auto;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.mdBody .mdCode {
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: 12.5px;
+}
+
+.mdBody .mdLink {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

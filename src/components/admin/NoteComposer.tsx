@@ -1,8 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, ImagePlus, Loader2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Bold,
+  CalendarDays,
+  Code2,
+  Eye,
+  Heading2,
+  ImagePlus,
+  Italic,
+  Link2,
+  List,
+  Loader2,
+  Pencil,
+  Quote,
+} from "lucide-react";
 
 import {
   MAX_PHOTO_SIZE,
@@ -23,6 +36,7 @@ export type ComposeNote = {
   content: string;
   visibility: "private" | "public";
   tags: string[];
+  entryDate: string | null;
   createdAt: string;
 };
 
@@ -72,16 +86,89 @@ function toYmd(value: string) {
   return /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : "";
 }
 
-function toLocalInput(iso: string) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
-  return `${y}-${m}-${day}T${hh}:${mm}`;
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
+
+function inlineMarkdown(value: string) {
+  return value
+    .replace(/`([^`]+)`/g, '<code class="mdCode">$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+    .replace(
+      /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a class="mdLink" href="$2" target="_blank" rel="noreferrer">$1</a>'
+    );
+}
+
+/** 轻量 Markdown 渲染：覆盖标题、列表、引用、代码块与行内样式 */
+function renderMarkdown(source: string) {
+  const lines = escapeHtml(source).split("\n");
+  const html: string[] = [];
+  let inCode = false;
+  let inList = false;
+
+  const closeList = () => {
+    if (inList) {
+      html.push("</ul>");
+      inList = false;
+    }
+  };
+
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    if (line.startsWith("```")) {
+      closeList();
+      html.push(inCode ? "</code></pre>" : '<pre class="mdPre"><code>');
+      inCode = !inCode;
+      continue;
+    }
+    if (inCode) {
+      html.push(`${line}\n`);
+      continue;
+    }
+    if (!line.trim()) {
+      closeList();
+      continue;
+    }
+    const heading = line.match(/^(#{1,3})\s+(.*)$/);
+    if (heading) {
+      closeList();
+      const level = heading[1].length + 1;
+      html.push(`<h${level} class="mdH">${inlineMarkdown(heading[2])}</h${level}>`);
+      continue;
+    }
+    if (/^>\s?/.test(line)) {
+      closeList();
+      html.push(`<blockquote class="mdQuote">${inlineMarkdown(line.replace(/^>\s?/, ""))}</blockquote>`);
+      continue;
+    }
+    if (/^[-*+]\s+/.test(line)) {
+      if (!inList) {
+        html.push('<ul class="mdList">');
+        inList = true;
+      }
+      html.push(`<li>${inlineMarkdown(line.replace(/^[-*+]\s+/, ""))}</li>`);
+      continue;
+    }
+    closeList();
+    html.push(`<p>${inlineMarkdown(line)}</p>`);
+  }
+  closeList();
+  if (inCode) html.push("</code></pre>");
+  return html.join("");
+}
+
+type Draft = {
+  title: string;
+  content: string;
+  tagsText: string;
+  savedAt: string;
+};
 
 export function NoteComposer({
   kind,
@@ -100,6 +187,7 @@ export function NoteComposer({
 }) {
   const editingNote = kind !== "diary" ? note : null;
   const editingDiary = kind === "diary" ? diary : null;
+  const draftKey = `admin-draft:${editingNote?.id ?? editingDiary?.id ?? "new"}`;
 
   const [title, setTitle] = useState(editingDiary?.title ?? editingNote?.title ?? "");
   const [content, setContent] = useState(
@@ -108,9 +196,7 @@ export function NoteComposer({
   const [tagsText, setTagsText] = useState(
     (editingDiary?.tags ?? editingNote?.tags ?? []).join(", ")
   );
-  const [createdAt, setCreatedAt] = useState(
-    editingNote ? toLocalInput(editingNote.createdAt) : ""
-  );
+  const [entryDate, setEntryDate] = useState(editingNote?.entryDate ?? "");
   const [diaryDate, setDiaryDate] = useState(
     editingDiary ? toYmd(editingDiary.date) : ""
   );
@@ -118,10 +204,14 @@ export function NoteComposer({
   const [weather, setWeather] = useState(editingDiary?.weather ?? "");
   const [photos, setPhotos] = useState<string[]>(editingDiary?.photos ?? []);
   const [tagSuggestions, setTagSuggestions] = useState<string[]>([]);
+  const [preview, setPreview] = useState(false);
   const [status, setStatus] = useState("");
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const saveRef = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     if (kind !== "diary") return;
@@ -135,8 +225,94 @@ export function NoteComposer({
     })();
   }, [kind]);
 
+  // 打开时读取本地草稿
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(draftKey);
+      if (!raw) {
+        setDraft(null);
+        return;
+      }
+      const parsed = JSON.parse(raw) as Draft;
+      const sameAsEntry =
+        parsed.title === (editingNote?.title ?? editingDiary?.title ?? "") &&
+        parsed.content === (editingNote?.content ?? editingDiary?.content ?? "");
+      setDraft(sameAsEntry ? null : parsed);
+    } catch {
+      setDraft(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftKey]);
+
+  // 停止输入 800ms 后写入本地草稿
+  useEffect(() => {
+    if (!title.trim() && !content.trim() && !tagsText.trim()) return;
+    const timer = setTimeout(() => {
+      try {
+        window.localStorage.setItem(
+          draftKey,
+          JSON.stringify({
+            title,
+            content,
+            tagsText,
+            savedAt: new Date().toISOString(),
+          } satisfies Draft)
+        );
+      } catch {
+        // 存储失败不影响写作
+      }
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [draftKey, title, content, tagsText]);
+
   const tags = useMemo(() => parseTags(tagsText), [tagsText]);
   const chars = content.replace(/\s/g, "").length;
+  const lines = content ? content.split("\n").length : 0;
+
+  const applyDraft = useCallback(() => {
+    if (!draft) return;
+    setTitle(draft.title);
+    setContent(draft.content);
+    setTagsText(draft.tagsText);
+    setDraft(null);
+    setStatus("已恢复本地草稿");
+  }, [draft]);
+
+  const discardDraft = useCallback(() => {
+    try {
+      window.localStorage.removeItem(draftKey);
+    } catch {
+      // ignore
+    }
+    setDraft(null);
+  }, [draftKey]);
+
+  const wrapSelection = useCallback((before: string, after = "", placeholder = "") => {
+    const el = bodyRef.current;
+    if (!el) return;
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const selected = content.slice(start, end) || placeholder;
+    const next = `${content.slice(0, start)}${before}${selected}${after}${content.slice(end)}`;
+    setContent(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + before.length, start + before.length + selected.length);
+    });
+  }, [content]);
+
+  const prefixLine = useCallback((prefix: string) => {
+    const el = bodyRef.current;
+    if (!el) return;
+    const start = el.selectionStart;
+    const lineStart = content.lastIndexOf("\n", start - 1) + 1;
+    const next = `${content.slice(0, lineStart)}${prefix}${content.slice(lineStart)}`;
+    setContent(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + prefix.length, start + prefix.length);
+    });
+  }, [content]);
 
   async function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
@@ -177,6 +353,14 @@ export function NoteComposer({
     setIsUploading(false);
   }
 
+  function clearDraftStorage() {
+    try {
+      window.localStorage.removeItem(draftKey);
+    } catch {
+      // ignore
+    }
+  }
+
   async function save() {
     if (isSaving) return;
     if (!title.trim() || !content.trim()) {
@@ -211,6 +395,7 @@ export function NoteComposer({
               method: "POST",
               body: JSON.stringify(payload),
             });
+        clearDraftStorage();
         setStatus("已保存");
         onSaved({ kind, id: saved.id });
         return;
@@ -221,7 +406,7 @@ export function NoteComposer({
         content,
         visibility: kind === "article" ? "public" : "private",
         tags,
-        createdAt: createdAt ? new Date(createdAt).toISOString() : undefined,
+        entryDate: entryDate || null,
       };
       const saved = editingNote
         ? await api<ComposeNote>(`/api/admin/notes/${encodeURIComponent(editingNote.id)}/`, {
@@ -232,6 +417,7 @@ export function NoteComposer({
             method: "POST",
             body: JSON.stringify(payload),
           });
+      clearDraftStorage();
       setStatus("已保存");
       onSaved({ kind, id: saved.id });
     } catch (e: unknown) {
@@ -241,18 +427,47 @@ export function NoteComposer({
     }
   }
 
+  saveRef.current = save;
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        saveRef.current();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   function resetDraft() {
     setTitle("");
     setContent("");
     setTagsText("");
-    setCreatedAt("");
+    setEntryDate("");
     setDiaryDate("");
     setMood("");
     setWeather("");
     setPhotos([]);
     setStatus("");
+    setPreview(false);
+    discardDraft();
     onReset();
   }
+
+  const tools: { label: string; icon: React.ReactNode; run: () => void }[] = [
+    { label: "二级标题", icon: <Heading2 size={14} />, run: () => prefixLine("## ") },
+    { label: "加粗", icon: <Bold size={14} />, run: () => wrapSelection("**", "**", "加粗文字") },
+    { label: "斜体", icon: <Italic size={14} />, run: () => wrapSelection("*", "*", "斜体文字") },
+    { label: "引用", icon: <Quote size={14} />, run: () => prefixLine("> ") },
+    { label: "列表", icon: <List size={14} />, run: () => prefixLine("- ") },
+    { label: "代码", icon: <Code2 size={14} />, run: () => wrapSelection("`", "`", "code") },
+    {
+      label: "链接",
+      icon: <Link2 size={14} />,
+      run: () => wrapSelection("[", "](https://)", "链接文字"),
+    },
+  ];
 
   return (
     <div className="card p-6 sm:p-8">
@@ -271,6 +486,26 @@ export function NoteComposer({
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <div className="seg" role="group" aria-label="编辑或预览">
+            <button
+              type="button"
+              aria-pressed={!preview}
+              className={`segItem ${!preview ? "segItemActive" : ""}`}
+              onClick={() => setPreview(false)}
+            >
+              <Pencil size={12} className="mr-1 inline" />
+              编辑
+            </button>
+            <button
+              type="button"
+              aria-pressed={preview}
+              className={`segItem ${preview ? "segItemActive" : ""}`}
+              onClick={() => setPreview(true)}
+            >
+              <Eye size={12} className="mr-1 inline" />
+              预览
+            </button>
+          </div>
           <button
             type="button"
             className="button buttonPrimary"
@@ -285,10 +520,27 @@ export function NoteComposer({
         </div>
       </div>
 
-      <div className="mt-2 text-[11.5px] text-[color:var(--muted)]">
-        {KIND_HINTS[kind]}
-        {editingNote || editingDiary ? " · 正在编辑已有内容" : ""}
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[color:var(--muted)]">
+        <span>{KIND_HINTS[kind]}</span>
+        <span className="text-[color:var(--faint)]">Ctrl/Cmd + S 保存</span>
+        {editingNote || editingDiary ? <span>正在编辑已有内容</span> : null}
       </div>
+
+      {draft ? (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[color:var(--border)] bg-[color:var(--surface)] px-3 py-2 text-[11.5px] text-[color:var(--muted)]">
+          <span>
+            检测到本地草稿（{new Date(draft.savedAt).toLocaleString("zh-CN")}）
+          </span>
+          <span className="flex items-center gap-2">
+            <button type="button" className="button" onClick={applyDraft}>
+              恢复
+            </button>
+            <button type="button" className="button" onClick={discardDraft}>
+              丢弃
+            </button>
+          </span>
+        </div>
+      ) : null}
 
       <input
         className="mt-6 w-full border-0 bg-transparent text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.03em] outline-none placeholder:text-[color:var(--faint)]"
@@ -298,13 +550,38 @@ export function NoteComposer({
         disabled={isSaving}
       />
 
-      <textarea
-        className="textarea mt-4 min-h-[52vh] resize-none text-[15px] leading-8"
-        value={content}
-        placeholder="开始写正文，支持 Markdown 文本…"
-        onChange={(e) => setContent(e.target.value)}
-        disabled={isSaving}
-      />
+      <div className="mt-3 flex flex-wrap items-center gap-1 border-y border-[color:var(--border)] py-2">
+        {tools.map((tool) => (
+          <button
+            key={tool.label}
+            type="button"
+            className="flex h-7 w-7 items-center justify-center rounded-[4px] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--surface)] hover:text-[color:var(--text)] disabled:opacity-40"
+            onClick={tool.run}
+            title={tool.label}
+            aria-label={tool.label}
+            disabled={isSaving || preview}
+          >
+            {tool.icon}
+          </button>
+        ))}
+        <span className="ml-auto text-[11px] text-[color:var(--faint)]">支持 Markdown</span>
+      </div>
+
+      {preview ? (
+        <div
+          className="mdBody mt-4 min-h-[58vh] rounded-[6px] border border-[color:var(--border)] bg-[color:var(--panel)] p-5"
+          dangerouslySetInnerHTML={{ __html: renderMarkdown(content) || "<p>还没有内容</p>" }}
+        />
+      ) : (
+        <textarea
+          ref={bodyRef}
+          className="textarea mt-4 min-h-[58vh] resize-none text-[15px] leading-8"
+          value={content}
+          placeholder="开始写正文，支持 Markdown…"
+          onChange={(e) => setContent(e.target.value)}
+          disabled={isSaving}
+        />
+      )}
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5">
@@ -337,15 +614,15 @@ export function NoteComposer({
         ) : (
           <label className="flex flex-col gap-1.5">
             <span className="pageMeta">日期（可选）</span>
-            <input
-              type="datetime-local"
-              className="input"
-              value={createdAt}
-              onChange={(e) => setCreatedAt(e.target.value)}
-              disabled={isSaving}
-            />
-            <span className="text-[11px] text-[color:var(--faint)]">
-              留空则按保存时间记录
+            <span className="input flex items-center gap-2 py-2">
+              <CalendarDays size={13} className="text-[color:var(--muted)]" />
+              <input
+                type="date"
+                value={entryDate}
+                onChange={(e) => setEntryDate(e.target.value)}
+                className="w-full bg-transparent text-[13px] outline-none"
+                disabled={isSaving}
+              />
             </span>
           </label>
         )}
@@ -481,7 +758,9 @@ export function NoteComposer({
       ) : null}
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--border)] pt-4">
-        <span className="mono">{chars} 字</span>
+        <span className="mono">
+          {chars} 字 · {lines} 行 · 约 {Math.max(1, Math.round(chars / 400))} 分钟读完
+        </span>
         <span className="text-[11.5px] text-[color:var(--muted)]">{status}</span>
       </div>
     </div>
