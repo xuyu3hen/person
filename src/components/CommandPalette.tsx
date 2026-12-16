@@ -8,7 +8,6 @@ import {
   FileText,
   Home,
   User,
-  FlaskConical,
   FolderGit2,
   Images,
   Briefcase,
@@ -50,14 +49,6 @@ export function CommandPalette() {
       icon: <User size={16} />,
       action: () => scrollToSection("about", router),
       keywords: ["about", "关于", "介绍", "背景"],
-    },
-    {
-      id: "research",
-      label: "研究方向",
-      description: "查看我的研究兴趣和方向",
-      icon: <FlaskConical size={16} />,
-      action: () => scrollToSection("research", router),
-      keywords: ["research", "研究", "方向", "兴趣"],
     },
     {
       id: "projects",

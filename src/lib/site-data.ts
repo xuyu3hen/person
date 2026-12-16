@@ -3,12 +3,6 @@ export type SocialLink = {
   href: string;
 };
 
-export type ResearchArea = {
-  title: string;
-  keywords: string[];
-  description: string;
-};
-
 export type Project = {
   name: string;
   description: string;
@@ -85,26 +79,6 @@ export const site = {
     },
     { label: "Gitee", href: "https://gitee.com/xu-yuchen00" },
   ] satisfies SocialLink[],
-  researchAreas: [
-    {
-      title: "AI Agent 应用",
-      keywords: ["LLM", "Agent", "工具调用"],
-      description:
-        "围绕铁路机务/客运等真实业务场景构建 AI Agent 应用：任务拆解、工具调用、知识检索与流程编排，让智能体稳定地完成复杂业务闭环。",
-    },
-    {
-      title: "Agent 工程化",
-      keywords: ["架构", "评测", "自动化"],
-      description:
-        "从业务流程出发设计 Agent 系统：模块化拆分、工具编排、上下文管理与评测体系，提升智能体的稳定性与交付质量。",
-    },
-    {
-      title: "Web 个人系统",
-      keywords: ["Next.js", "全栈", "个人工具"],
-      description:
-        "用 Next.js 构建个人数字花园，整合日记、计划、笔记与体型追踪，探索 Serverless 与本地存储的混合架构，让个人系统可持续迭代。",
-    },
-  ] satisfies ResearchArea[],
   projects,
   experience: [
     {
@@ -133,7 +107,6 @@ export const site = {
 export const nav = [
   { id: "home", label: "首页" },
   { id: "about", label: "关于我" },
-  { id: "research", label: "研究方向" },
   { id: "projects", label: "开源项目" },
   { id: "contact", label: "联系方式" },
 ] as const;

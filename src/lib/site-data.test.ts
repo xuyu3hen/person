@@ -8,7 +8,6 @@ describe("site-data", () => {
     expect(ids).toEqual([
       "home",
       "about",
-      "research",
       "projects",
       "contact",
     ]);
